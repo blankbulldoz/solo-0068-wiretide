@@ -1,0 +1,331 @@
+{
+  "schema_version": 1,
+  "name": "帧汐 Wiretide",
+  "project_shape": "fullstack",
+  "description": "以太网出端口周期门控、逐跳排队及期限验算工作区",
+  "primary_interface": "浏览器工作区和 HTTP 服务",
+  "modules": [
+    {
+      "id": "application",
+      "responsibility": "验算协调、场景边界与公开操作",
+      "source_paths": [
+        "wiretide/application.py",
+        "wiretide/scenario.py"
+      ]
+    },
+    {
+      "id": "fabric",
+      "responsibility": "出口、线速、链路传播与相邻关系",
+      "source_paths": [
+        "wiretide/fabric/path.py",
+        "wiretide/fabric/link.py",
+        "wiretide/fabric/topology.py"
+      ]
+    },
+    {
+      "id": "gates",
+      "responsibility": "门表周期、半开条目、保护时间与候选资格",
+      "source_paths": [
+        "wiretide/gates/table.py",
+        "wiretide/gates/clock.py",
+        "wiretide/gates/eligibility.py"
+      ]
+    },
+    {
+      "id": "traffic",
+      "responsibility": "流、帧身份及释放计划",
+      "source_paths": [
+        "wiretide/traffic/stream.py",
+        "wiretide/traffic/frame.py",
+        "wiretide/traffic/releases.py"
+      ]
+    },
+    {
+      "id": "engine",
+      "responsibility": "到达次序、等待字节、发帧资格和事件",
+      "source_paths": [
+        "wiretide/engine/agenda.py",
+        "wiretide/engine/backlog.py",
+        "wiretide/engine/egress.py",
+        "wiretide/engine/replay.py",
+        "wiretide/engine/journal.py"
+      ]
+    },
+    {
+      "id": "analysis",
+      "responsibility": "状态、端口占用、逐跳证据和按帧对照",
+      "source_paths": [
+        "wiretide/analysis/report.py",
+        "wiretide/analysis/outcomes.py",
+        "wiretide/analysis/trace.py",
+        "wiretide/analysis/portview.py",
+        "wiretide/analysis/comparison.py"
+      ]
+    },
+    {
+      "id": "exchange",
+      "responsibility": "规范编码、归档协议和文件发布",
+      "source_paths": [
+        "wiretide/exchange/codec.py",
+        "wiretide/exchange/archive.py",
+        "wiretide/exchange/bundle.py"
+      ]
+    },
+    {
+      "id": "web",
+      "responsibility": "交互、环回 HTTP 协议与输入呈现",
+      "source_paths": [
+        "wiretide/web/http.py",
+        "wiretide/web/assets/desk.js"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "workspace",
+      "name": "载入可运行场景",
+      "entry": "GET / 与 POST /api/replay",
+      "steps": [
+        "读取固定示例",
+        "进入同一个回放入口"
+      ],
+      "success": "网页脚本、示例目录和运行结果可用",
+      "failure": "未知样例返回 404",
+      "module_ids": [
+        "web",
+        "application",
+        "fabric",
+        "traffic",
+        "engine",
+        "analysis"
+      ],
+      "verification": "python3 -m wiretide.inspection workspace"
+    },
+    {
+      "id": "intake",
+      "name": "校验场景",
+      "entry": "POST /api/replay",
+      "steps": [
+        "解析端口和类别",
+        "绑定相邻路径并展开计划"
+      ],
+      "success": "合法双跳输入产生两个端口",
+      "failure": "反转路径返回 400",
+      "module_ids": [
+        "web",
+        "application",
+        "traffic",
+        "fabric",
+        "gates"
+      ],
+      "verification": "python3 -m wiretide.inspection intake"
+    },
+    {
+      "id": "replay",
+      "name": "运行双跳回放",
+      "entry": "POST /api/replay",
+      "steps": [
+        "按时刻应用释放与到达",
+        "推进帧和期限"
+      ],
+      "success": "四种已验算交付状态，恰在观察期终点的末端到达仍可见",
+      "failure": "长帧滞留或队列满表现为状态与事件",
+      "module_ids": [
+        "web",
+        "application",
+        "traffic",
+        "fabric",
+        "gates",
+        "engine",
+        "analysis"
+      ],
+      "verification": "python3 -m wiretide.inspection replay"
+    },
+    {
+      "id": "contention",
+      "name": "合流竞争复核",
+      "entry": "POST /api/ports",
+      "steps": [
+        "按照同刻顺序入队",
+        "带着资格选择队首"
+      ],
+      "success": "两支同时到达、同队列排队、仍只发一个合法队首",
+      "failure": "超过等待字节预算时拒绝下一帧",
+      "module_ids": [
+        "web",
+        "application",
+        "fabric",
+        "engine",
+        "gates",
+        "analysis"
+      ],
+      "verification": "python3 -m wiretide.inspection contention"
+    },
+    {
+      "id": "boundary",
+      "name": "保护时间与余窗复核",
+      "entry": "POST /api/replay",
+      "steps": [
+        "按速率计算帧时长",
+        "找到可完整发送的时间"
+      ],
+      "success": "恰至保护带起点的发送准许",
+      "failure": "没有任何足够长的条目时，帧保留为未完成",
+      "module_ids": [
+        "web",
+        "application",
+        "gates",
+        "fabric",
+        "engine",
+        "analysis"
+      ],
+      "verification": "python3 -m wiretide.inspection boundary"
+    },
+    {
+      "id": "gate",
+      "name": "查询给定门窗",
+      "entry": "POST /api/gate",
+      "steps": [
+        "定位端口和相位",
+        "解析周期与当前条目"
+      ],
+      "success": "零点可以指向前一周期，在末端切到下一条目",
+      "failure": "负查询时刻被拒绝",
+      "module_ids": [
+        "web",
+        "application",
+        "fabric",
+        "gates",
+        "analysis"
+      ],
+      "verification": "python3 -m wiretide.inspection gate"
+    },
+    {
+      "id": "trace",
+      "name": "查看单帧轨迹",
+      "entry": "POST /api/trace",
+      "steps": [
+        "按身份留存跳次",
+        "从事件计算等待"
+      ],
+      "success": "上游发送、传播与下游入队能对齐",
+      "failure": "未知帧返回输入错误",
+      "module_ids": [
+        "web",
+        "application",
+        "traffic",
+        "engine",
+        "analysis"
+      ],
+      "verification": "python3 -m wiretide.inspection trace"
+    },
+    {
+      "id": "occupancy",
+      "name": "复查端口占用",
+      "entry": "POST /api/ports",
+      "steps": [
+        "筛选端口事件",
+        "按观察窗截断序列化区间"
+      ],
+      "success": "返回真实忙碌微秒及所属事件",
+      "failure": "未知出口返回输入错误",
+      "module_ids": [
+        "web",
+        "application",
+        "fabric",
+        "engine",
+        "analysis"
+      ],
+      "verification": "python3 -m wiretide.inspection occupancy"
+    },
+    {
+      "id": "compare",
+      "name": "对照门表方案",
+      "entry": "POST /api/compare",
+      "steps": [
+        "独立回放两场",
+        "按帧身份求差"
+      ],
+      "success": "逐帧给出余量差，单侧帧仍有明确归属",
+      "failure": "缺席、丢弃及未知余量可辨",
+      "module_ids": [
+        "web",
+        "application",
+        "engine",
+        "traffic",
+        "analysis"
+      ],
+      "verification": "python3 -m wiretide.inspection compare"
+    },
+    {
+      "id": "seal",
+      "name": "封存一次有效回放",
+      "entry": "POST /api/seal",
+      "steps": [
+        "运行场景",
+        "摘要命名并原子发布"
+      ],
+      "success": "相同输入和结果再次封存仍得到同一摘要",
+      "failure": "缺少输入字段不会发布文件",
+      "module_ids": [
+        "web",
+        "application",
+        "engine",
+        "analysis",
+        "exchange"
+      ],
+      "verification": "python3 -m wiretide.inspection seal"
+    },
+    {
+      "id": "download",
+      "name": "下载完整交接件",
+      "entry": "GET /api/archive/{checksum}",
+      "steps": [
+        "校验摘要形状与地址",
+        "读取完整封存件"
+      ],
+      "success": "按摘要读取整份场景、事件和计数",
+      "failure": "有效格式的未知摘要返回 404",
+      "module_ids": [
+        "web",
+        "application",
+        "exchange"
+      ],
+      "verification": "python3 -m wiretide.inspection download"
+    },
+    {
+      "id": "verify",
+      "name": "独立报告复算",
+      "entry": "POST /api/verify",
+      "steps": [
+        "核对版本和摘要",
+        "从输入重新执行"
+      ],
+      "success": "无需原库内容即可证明同样结果可复算",
+      "failure": "摘要被改或重算摘要后结果仍不同均拒绝",
+      "module_ids": [
+        "web",
+        "application",
+        "exchange",
+        "traffic",
+        "engine",
+        "analysis"
+      ],
+      "verification": "python3 -m wiretide.inspection verify"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "带相位的半开门窗定位",
+      "整帧线速和保护带判断",
+      "按事件唤醒与同刻归集",
+      "FIFO 字节准入",
+      "队首严格优先级选择",
+      "逐跳存储转发和传播",
+      "期限与观察时限分离",
+      "按帧身份对照独立回放",
+      "摘要寻址原子发布",
+      "摘要及当前模型复算"
+    ]
+  }
+}

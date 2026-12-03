@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "language": "Python",
+  "frontend": [
+    "HTML",
+    "CSS",
+    "JavaScript"
+  ],
+  "project_shape": "fullstack",
+  "source_extensions": [
+    ".py",
+    ".html",
+    ".js",
+    ".css"
+  ],
+  "build_command": "python3 -m compileall -q wiretide",
+  "run_command": "python3 -m wiretide",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "workspace",
+      "command": "python3 -m wiretide.inspection workspace"
+    },
+    {
+      "workflow_id": "intake",
+      "command": "python3 -m wiretide.inspection intake"
+    },
+    {
+      "workflow_id": "replay",
+      "command": "python3 -m wiretide.inspection replay"
+    },
+    {
+      "workflow_id": "contention",
+      "command": "python3 -m wiretide.inspection contention"
+    },
+    {
+      "workflow_id": "boundary",
+      "command": "python3 -m wiretide.inspection boundary"
+    },
+    {
+      "workflow_id": "gate",
+      "command": "python3 -m wiretide.inspection gate"
+    },
+    {
+      "workflow_id": "trace",
+      "command": "python3 -m wiretide.inspection trace"
+    },
+    {
+      "workflow_id": "occupancy",
+      "command": "python3 -m wiretide.inspection occupancy"
+    },
+    {
+      "workflow_id": "compare",
+      "command": "python3 -m wiretide.inspection compare"
+    },
+    {
+      "workflow_id": "seal",
+      "command": "python3 -m wiretide.inspection seal"
+    },
+    {
+      "workflow_id": "download",
+      "command": "python3 -m wiretide.inspection download"
+    },
+    {
+      "workflow_id": "verify",
+      "command": "python3 -m wiretide.inspection verify"
+    }
+  ]
+}

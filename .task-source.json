@@ -1,0 +1,2647 @@
+{
+  "task_source_schema_version": 1,
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "基础设施",
+  "project_subdirection": "网络相关",
+  "supported_task_types": [
+    "功能开发",
+    "功能优化",
+    "质量保障",
+    "技术讨论",
+    "问题排查与诊断",
+    "泛Agent需求"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "reason": "真实释放、逐跳缓冲和门控可支撑周期准入、路径复制、信用整形及帧抢占的独立产物。",
+      "source_anchors": [
+        "wiretide/traffic/releases.py",
+        "wiretide/engine/replay.py",
+        "wiretide/engine/egress.py"
+      ]
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "reason": "十二条运行入口核验和浏览器核验通过，未确认可以独立出题的真实缺陷。"
+    },
+    "代码重构": {
+      "status": "unsupported",
+      "reason": "事件、队列和门控已有分工；现有样例未显示足以单独构成困难重构的结构约束。",
+      "source_anchors": [
+        "wiretide/engine/agenda.py",
+        "wiretide/engine/egress.py",
+        "wiretide/engine/replay.py"
+      ]
+    },
+    "功能优化": {
+      "status": "supported",
+      "reason": "门窗资格、参数替换和双跑对照已有可运行合同，可迭代连续开门、运行中门表切换及对照归因。",
+      "source_anchors": [
+        "wiretide/gates/eligibility.py",
+        "wiretide/engine/replay.py",
+        "wiretide/analysis/comparison.py"
+      ]
+    },
+    "依赖升级与迁移": {
+      "status": "unsupported",
+      "reason": "Python 标准库和单版封存件；未找到已选迁移目标及能够区分双版本网络语义的原库输入。",
+      "source_anchors": [
+        "wiretide/exchange/codec.py",
+        "wiretide/exchange/bundle.py",
+        "wiretide/web/http.py"
+      ]
+    },
+    "质量保障": {
+      "status": "supported",
+      "reason": "逐跳计量和同刻竞争有明确参考数值，长短周期与期限状态可用于独立检查。",
+      "source_anchors": [
+        "wiretide/engine/replay.py",
+        "wiretide/engine/agenda.py",
+        "wiretide/analysis/outcomes.py"
+      ]
+    },
+    "项目维护": {
+      "status": "unsupported",
+      "reason": "已有网络模型和接口说明；缺少需要独立技术维护处置且达到难度门槛的现成资料冲突。",
+      "source_anchors": [
+        "wiretide/analysis/report.py",
+        "wiretide/exchange/bundle.py"
+      ]
+    },
+    "技术讨论": {
+      "status": "supported",
+      "reason": "从取整线速和固定保护时间可验证不同端口采用不同保护口径对尾端余量的影响。",
+      "source_anchors": [
+        "wiretide/gates/eligibility.py",
+        "wiretide/fabric/link.py",
+        "wiretide/analysis/trace.py"
+      ]
+    },
+    "问题排查与诊断": {
+      "status": "supported",
+      "reason": "同刻合流样例暴露上游、门窗与缓冲归因，日志足以开展受控复核；默认共用一个分析槽。",
+      "source_anchors": [
+        "wiretide/engine/agenda.py",
+        "wiretide/engine/journal.py",
+        "wiretide/analysis/trace.py"
+      ]
+    },
+    "部署运维": {
+      "status": "unsupported",
+      "reason": "服务为环回网络验算台，现有模型未给出多实例承诺、跨环境数据或运维事故输入。",
+      "source_anchors": [
+        "wiretide/web/http.py",
+        "wiretide/exchange/archive.py"
+      ]
+    },
+    "泛Agent需求": {
+      "status": "supported",
+      "reason": "可用三个内置样例及逐跳 HTTP 明细制作验证设备的外置复测数据包，主交付为数据与验证说明。",
+      "source_anchors": [
+        "wiretide/analysis/portview.py",
+        "wiretide/analysis/trace.py",
+        "wiretide/analysis/comparison.py"
+      ]
+    }
+  },
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "generation_scope": {
+      "mode": "all_supported"
+    },
+    "maximum_project_prompts": 10,
+    "minimum_active_prompts": {},
+    "minimum_anchors": {
+      "功能开发": 15,
+      "功能优化": 15,
+      "质量保障": 15,
+      "技术讨论": 15,
+      "泛Agent需求": 15
+    },
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "entities": [
+    {
+      "id": "scenario",
+      "label": "验算输入",
+      "relations": [
+        "ports belong to scenario",
+        "streams belong to scenario"
+      ],
+      "invariants": [
+        "时限和预算可校验"
+      ]
+    },
+    {
+      "id": "port",
+      "label": "出端口",
+      "relations": [
+        "gate table governs port",
+        "path visits port"
+      ],
+      "invariants": [
+        "定向，具有确切线速"
+      ]
+    },
+    {
+      "id": "slot",
+      "label": "门表条目",
+      "relations": [
+        "slot repeats each cycle"
+      ],
+      "invariants": [
+        "半开区间，保护时间从尾端扣除"
+      ]
+    },
+    {
+      "id": "window",
+      "label": "实际门窗",
+      "relations": [
+        "window locates slot in cycle"
+      ],
+      "invariants": [
+        "周期编号可为负"
+      ]
+    },
+    {
+      "id": "stream",
+      "label": "帧流",
+      "relations": [
+        "stream owns path and releases"
+      ],
+      "invariants": [
+        "类别、帧长和期限在各跳一致"
+      ]
+    },
+    {
+      "id": "frame",
+      "label": "已释放帧",
+      "relations": [
+        "frame belongs to stream"
+      ],
+      "invariants": [
+        "流标识加序号唯一"
+      ]
+    },
+    {
+      "id": "backlog",
+      "label": "等待队列",
+      "relations": [
+        "backlog belongs to class and port"
+      ],
+      "invariants": [
+        "等待总字节不超过预算"
+      ]
+    },
+    {
+      "id": "event",
+      "label": "回放事件",
+      "relations": [
+        "event observes frame and hop"
+      ],
+      "invariants": [
+        "入队、发送、送达、丢弃有确定顺序"
+      ]
+    },
+    {
+      "id": "artifact",
+      "label": "交接件",
+      "relations": [
+        "artifact seals scenario and report"
+      ],
+      "invariants": [
+        "摘要和独立复算均须一致"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "subject": "frame",
+      "states": [
+        "等待释放",
+        "等待出口",
+        "在途",
+        "已送达",
+        "已丢弃"
+      ],
+      "transitions": [
+        "等待释放→等待出口",
+        "等待释放→已丢弃",
+        "等待出口→在途",
+        "在途→等待出口",
+        "在途→已丢弃",
+        "在途→已送达"
+      ],
+      "invariants": [
+        "上游发完并传播后进入下游"
+      ]
+    },
+    {
+      "subject": "port",
+      "states": [
+        "可仲裁",
+        "发帧占用"
+      ],
+      "transitions": [
+        "可仲裁→发帧占用",
+        "发帧占用→可仲裁"
+      ],
+      "invariants": [
+        "任一时刻仅串行传输一份帧"
+      ]
+    },
+    {
+      "subject": "backlog",
+      "states": [
+        "空",
+        "非空"
+      ],
+      "transitions": [
+        "空→非空",
+        "非空→空",
+        "非空→非空"
+      ],
+      "invariants": [
+        "只有开始发帧改变等待容量的释放"
+      ]
+    },
+    {
+      "subject": "window",
+      "states": [
+        "可完整发",
+        "当前无法完整发",
+        "周期内无可用条目"
+      ],
+      "transitions": [
+        "可完整发→当前无法完整发",
+        "当前无法完整发→可完整发"
+      ],
+      "invariants": [
+        "固定尺寸在周期内无可用条目时不能靠等待解决"
+      ]
+    },
+    {
+      "subject": "artifact",
+      "states": [
+        "未发布",
+        "可读取",
+        "复算通过",
+        "复算失败"
+      ],
+      "transitions": [
+        "未发布→可读取",
+        "可读取→复算通过",
+        "可读取→复算失败"
+      ],
+      "invariants": [
+        "摘要与内容核对先于复算"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "family": "网络时间语义",
+      "occupied_by": [
+        "phase",
+        "period",
+        "rate",
+        "simultaneous",
+        "deadline"
+      ],
+      "available": false
+    },
+    {
+      "family": "门控策略",
+      "occupied_by": [
+        "guard"
+      ],
+      "available": false
+    },
+    {
+      "family": "出口与缓冲容量",
+      "occupied_by": [
+        "fit",
+        "budget"
+      ],
+      "available": false
+    },
+    {
+      "family": "流量时序调度",
+      "occupied_by": [],
+      "available": false
+    },
+    {
+      "family": "逐跳传输及来源",
+      "occupied_by": [
+        "path",
+        "propagation",
+        "identity"
+      ],
+      "available": false
+    },
+    {
+      "family": "出口仲裁顺序",
+      "occupied_by": [
+        "fifo",
+        "priority"
+      ],
+      "available": false
+    },
+    {
+      "family": "帧状态与期限",
+      "occupied_by": [
+        "horizon"
+      ],
+      "available": false
+    },
+    {
+      "family": "网络证据与复算",
+      "occupied_by": [
+        "bundle"
+      ],
+      "available": false
+    },
+    {
+      "family": "以太网帧复制和消重",
+      "occupied_by": [],
+      "available": true
+    },
+    {
+      "family": "抢占式传输",
+      "occupied_by": [],
+      "available": true
+    },
+    {
+      "family": "信用整形",
+      "occupied_by": [],
+      "available": true
+    },
+    {
+      "family": "周期流配置准入",
+      "occupied_by": [],
+      "available": true
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "phase",
+      "anchor": "相位偏移：全局时刻必须按该端口相位定位",
+      "entry": "gate",
+      "distinct_outcome": "允许新的相位协调入口消费原有全局定位",
+      "mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/gates/clock.py",
+        "wiretide/gates/table.py"
+      ],
+      "baseline_observable": "门窗返回周期 -1 与绝对区间"
+    },
+    {
+      "id": "guard",
+      "anchor": "保护边界：等值允许，超一微秒须等待",
+      "entry": "boundary",
+      "distinct_outcome": "利用真实保护起点做后续时间占用核对",
+      "mechanism": "policy_rules",
+      "source_anchors": [
+        "wiretide/gates/eligibility.py",
+        "wiretide/gates/clock.py",
+        "wiretide/engine/journal.py"
+      ],
+      "baseline_observable": "发帧含条目末端及最后可用时刻"
+    },
+    {
+      "id": "fit",
+      "anchor": "帧长度资格：帧大小及线速必须同时达到任一条目",
+      "entry": "boundary",
+      "distinct_outcome": "在同一传输预算中纳入新增服务资格",
+      "mechanism": "capacity",
+      "source_anchors": [
+        "wiretide/fabric/link.py",
+        "wiretide/gates/eligibility.py",
+        "wiretide/engine/replay.py"
+      ],
+      "baseline_observable": "入队显示无可发条目"
+    },
+    {
+      "id": "period",
+      "anchor": "流量节拍：一个流身份保留展开后每次释放",
+      "entry": "replay",
+      "distinct_outcome": "利用确定的释放帧身份生成新周期安排",
+      "mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/traffic/releases.py",
+        "wiretide/traffic/frame.py"
+      ],
+      "baseline_observable": "帧序号与释放时刻一一对应"
+    },
+    {
+      "id": "path",
+      "anchor": "转发路径：每一跳必须具备本流类别和相邻性",
+      "entry": "intake",
+      "distinct_outcome": "复用既有路径与类别约束校核新的多路径用途",
+      "mechanism": "lineage",
+      "source_anchors": [
+        "wiretide/fabric/path.py",
+        "wiretide/traffic/stream.py"
+      ],
+      "baseline_observable": "反向路径被拒，合法传播至下一跳"
+    },
+    {
+      "id": "rate",
+      "anchor": "出口序列化：发送时长向上取整且严格为正",
+      "entry": "trace",
+      "distinct_outcome": "让新增的线路传输状态使用同一时间单位",
+      "mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/fabric/link.py",
+        "wiretide/engine/replay.py"
+      ],
+      "baseline_observable": "端口发送区间结束点可复核"
+    },
+    {
+      "id": "propagation",
+      "anchor": "传播：下游入队必须计入传播",
+      "entry": "trace",
+      "distinct_outcome": "复用发完到入队证据表达额外跨链路结果",
+      "mechanism": "lineage",
+      "source_anchors": [
+        "wiretide/engine/replay.py",
+        "wiretide/analysis/trace.py"
+      ],
+      "baseline_observable": "逐跳轨迹展示当前发完与下一跳时刻"
+    },
+    {
+      "id": "fifo",
+      "anchor": "等候队列：队首不得被同类别后继越过",
+      "entry": "contention",
+      "distinct_outcome": "新增队列策略仍消费同一队首状态",
+      "mechanism": "ranking_reorder",
+      "source_anchors": [
+        "wiretide/engine/backlog.py",
+        "wiretide/engine/egress.py"
+      ],
+      "baseline_observable": "合流后的真实发送顺序"
+    },
+    {
+      "id": "simultaneous",
+      "anchor": "同刻到达：同刻接收后才做竞争选择",
+      "entry": "contention",
+      "distinct_outcome": "从真实到达顺序衍生独立的系统观察",
+      "mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/engine/agenda.py",
+        "wiretide/engine/replay.py",
+        "wiretide/engine/journal.py"
+      ],
+      "baseline_observable": "10 微秒三条入队的证据顺序"
+    },
+    {
+      "id": "budget",
+      "anchor": "队列预算：实际发出才释放等待字节",
+      "entry": "contention",
+      "distinct_outcome": "复用容量事实增加不同优先的接纳方式",
+      "mechanism": "capacity",
+      "source_anchors": [
+        "wiretide/engine/backlog.py",
+        "wiretide/engine/replay.py"
+      ],
+      "baseline_observable": "丢弃记录当前容量与所需字节"
+    },
+    {
+      "id": "priority",
+      "anchor": "跨类仲裁：低类别的合法队首仍可发",
+      "entry": "contention",
+      "distinct_outcome": "新增发送资格可以消费现有仲裁",
+      "mechanism": "ranking_reorder",
+      "source_anchors": [
+        "wiretide/engine/egress.py",
+        "wiretide/gates/eligibility.py"
+      ],
+      "baseline_observable": "合流时首个发帧已核对"
+    },
+    {
+      "id": "deadline",
+      "anchor": "端到端期限：等于期限应记录零余量及按时",
+      "entry": "boundary",
+      "distinct_outcome": "用同口径期限约束新的用户决策",
+      "mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/traffic/frame.py",
+        "wiretide/analysis/outcomes.py"
+      ],
+      "baseline_observable": "边界样例出现可复核的零余量"
+    },
+    {
+      "id": "horizon",
+      "anchor": "观察时限：时限内证据与帧期限是不同判断",
+      "entry": "replay",
+      "distinct_outcome": "有限观测可供新的周期交接或边界推理",
+      "mechanism": "state_machine",
+      "source_anchors": [
+        "wiretide/engine/replay.py",
+        "wiretide/analysis/outcomes.py",
+        "wiretide/analysis/portview.py"
+      ],
+      "baseline_observable": "时限处送达及尚未到期未完成可区分"
+    },
+    {
+      "id": "identity",
+      "anchor": "对照身份：仅双方送达才有数值余量差",
+      "entry": "compare",
+      "distinct_outcome": "利用独立回放后的身份对照生成可验证交互",
+      "mechanism": "lineage",
+      "source_anchors": [
+        "wiretide/analysis/comparison.py",
+        "wiretide/traffic/frame.py"
+      ],
+      "baseline_observable": "单侧缺席的帧独立呈现"
+    },
+    {
+      "id": "bundle",
+      "anchor": "网络回放封存：自洽摘要还需当前模型同结果",
+      "entry": "verify",
+      "distinct_outcome": "从真实重算证据生成新的网络交接用途",
+      "mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "wiretide/exchange/bundle.py",
+        "wiretide/exchange/archive.py",
+        "wiretide/analysis/report.py"
+      ],
+      "baseline_observable": "重签的错误交付计数复算失败"
+    }
+  ],
+  "tension_points": [
+    {
+      "workflow_id": "workspace",
+      "description": "编辑器示例名必须能解析到工作区使用的真实输入",
+      "observable_failure": "链接存在而无法加载可复算的场景"
+    },
+    {
+      "workflow_id": "intake",
+      "description": "路径依赖出口的方向和每跳类别",
+      "observable_failure": "只能送第一跳的输入被当成完整路径"
+    },
+    {
+      "workflow_id": "replay",
+      "description": "时限和期限是两种时钟条件",
+      "observable_failure": "结尾送达误报未完成或无证据算按时"
+    },
+    {
+      "workflow_id": "contention",
+      "description": "同刻到达的竞争次序和开始发送释放预算相互制约",
+      "observable_failure": "先发再入队，掩盖本应丢弃的帧"
+    },
+    {
+      "workflow_id": "boundary",
+      "description": "门已打开仅是发送的必要条件",
+      "observable_failure": "越过保护带或把不可达门窗认为下一周期可用"
+    },
+    {
+      "workflow_id": "gate",
+      "description": "展示时刻按全局时间，所有者按相位计算",
+      "observable_failure": "取模丢失前一周期或误认半开边界"
+    },
+    {
+      "workflow_id": "trace",
+      "description": "到下一跳的时间受上一跳线速及传播影响",
+      "observable_failure": "漏记链路传播使两跳轨迹矛盾"
+    },
+    {
+      "workflow_id": "occupancy",
+      "description": "队列等待与物理占线有不同计量单位",
+      "observable_failure": "把等待区间或时限后的线速算进占线"
+    },
+    {
+      "workflow_id": "compare",
+      "description": "同名流身份只按序号关联，缺席和未送达不可交换",
+      "observable_failure": "删流使剩余帧错位，或者为缺席帧计算数值余量"
+    },
+    {
+      "workflow_id": "seal",
+      "description": "归档依赖执行成功，展示编号需要完整输入和结果",
+      "observable_failure": "写出半份归档或给无效场景分配编号"
+    },
+    {
+      "workflow_id": "download",
+      "description": "公开编号与封存文件路径一一对应",
+      "observable_failure": "用错编号读取他项或读取未发布内容"
+    },
+    {
+      "workflow_id": "verify",
+      "description": "内容自洽和可从模型复算是不同状态",
+      "observable_failure": "把重算的自洽摘要误当作网络结果正确"
+    }
+  ],
+  "prompt_anchors": [
+    {
+      "id": "1-phase",
+      "task_type": "功能开发",
+      "capability_family": "网络时间语义",
+      "subject": "相位偏移",
+      "state": "时刻零落入负周期",
+      "invariant": "全局时刻必须按该端口相位定位",
+      "observable": "给多个周期流联合选择有限候选相位",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/gates/clock.py",
+        "wiretide/gates/table.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/gates/clock.py",
+          "wiretide/gates/table.py"
+        ],
+        "functions": [
+          "locate"
+        ]
+      },
+      "extension_seam_id": "phase"
+    },
+    {
+      "id": "1-guard",
+      "task_type": "功能开发",
+      "capability_family": "门控策略",
+      "subject": "保护边界",
+      "state": "发送尾部等于保护起点",
+      "invariant": "等值允许，超一微秒须等待",
+      "observable": "为门窗尾端建立可解释的链路分片资格",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "wiretide/gates/eligibility.py",
+        "wiretide/gates/clock.py",
+        "wiretide/engine/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/gates/eligibility.py",
+          "wiretide/gates/clock.py",
+          "wiretide/engine/journal.py"
+        ],
+        "functions": [
+          "eligibility"
+        ]
+      },
+      "extension_seam_id": "guard"
+    },
+    {
+      "id": "1-fit",
+      "task_type": "功能开发",
+      "capability_family": "出口与缓冲容量",
+      "subject": "帧长度资格",
+      "state": "开门但周期内没有可用条目",
+      "invariant": "帧大小及线速必须同时达到任一条目",
+      "observable": "在门窗预算之外表达信用迟滞和资格交叉点",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "wiretide/fabric/link.py",
+        "wiretide/gates/eligibility.py",
+        "wiretide/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/fabric/link.py",
+          "wiretide/gates/eligibility.py",
+          "wiretide/engine/replay.py"
+        ],
+        "functions": [
+          "duration"
+        ]
+      },
+      "extension_seam_id": "fit"
+    },
+    {
+      "id": "1-period",
+      "task_type": "功能开发",
+      "capability_family": "网络时间语义",
+      "subject": "流量节拍",
+      "state": "显式重复时间与周期展开",
+      "invariant": "一个流身份保留展开后每次释放",
+      "observable": "计算并检验扩展周期的释放余量包络",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/traffic/releases.py",
+        "wiretide/traffic/frame.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/traffic/releases.py",
+          "wiretide/traffic/frame.py"
+        ],
+        "functions": [
+          "expand_frames"
+        ]
+      },
+      "extension_seam_id": "period"
+    },
+    {
+      "id": "1-path",
+      "task_type": "功能开发",
+      "capability_family": "逐跳传输及来源",
+      "subject": "转发路径",
+      "state": "两跳按方向连接",
+      "invariant": "每一跳必须具备本流类别和相邻性",
+      "observable": "沿具备公共末跳的分路接收复制流",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "wiretide/fabric/path.py",
+        "wiretide/traffic/stream.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/fabric/path.py",
+          "wiretide/traffic/stream.py"
+        ],
+        "functions": [
+          "resolve_path"
+        ]
+      },
+      "extension_seam_id": "path"
+    },
+    {
+      "id": "1-rate",
+      "task_type": "功能开发",
+      "capability_family": "网络时间语义",
+      "subject": "出口序列化",
+      "state": "整数线速与零传播",
+      "invariant": "发送时长向上取整且严格为正",
+      "observable": "把可抢占线路的实际分片时间作为端口状态",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/fabric/link.py",
+        "wiretide/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/fabric/link.py",
+          "wiretide/engine/replay.py"
+        ],
+        "functions": [
+          "duration"
+        ]
+      },
+      "extension_seam_id": "rate"
+    },
+    {
+      "id": "1-propagation",
+      "task_type": "功能开发",
+      "capability_family": "逐跳传输及来源",
+      "subject": "传播",
+      "state": "帧发完后在途",
+      "invariant": "下游入队必须计入传播",
+      "observable": "从多次链路传播计算往返探测的真正回复窗",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "wiretide/engine/replay.py",
+        "wiretide/analysis/trace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/replay.py",
+          "wiretide/analysis/trace.py"
+        ],
+        "functions": [
+          "frame_trace"
+        ]
+      },
+      "extension_seam_id": "propagation"
+    },
+    {
+      "id": "1-fifo",
+      "task_type": "功能开发",
+      "capability_family": "出口仲裁顺序",
+      "subject": "等候队列",
+      "state": "同类别多帧堵塞",
+      "invariant": "队首不得被同类别后继越过",
+      "observable": "新增同一出口内可解释的轮转份额",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "wiretide/engine/backlog.py",
+        "wiretide/engine/egress.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/backlog.py",
+          "wiretide/engine/egress.py"
+        ],
+        "functions": [
+          "head"
+        ]
+      },
+      "extension_seam_id": "fifo"
+    },
+    {
+      "id": "1-simultaneous",
+      "task_type": "功能开发",
+      "capability_family": "网络时间语义",
+      "subject": "同刻到达",
+      "state": "双上游与本地释放共时",
+      "invariant": "同刻接收后才做竞争选择",
+      "observable": "为同步注流提供可重复的竞争探针",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/engine/agenda.py",
+        "wiretide/engine/replay.py",
+        "wiretide/engine/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/agenda.py",
+          "wiretide/engine/replay.py",
+          "wiretide/engine/journal.py"
+        ],
+        "functions": [
+          "batches"
+        ]
+      },
+      "extension_seam_id": "simultaneous"
+    },
+    {
+      "id": "1-budget",
+      "task_type": "功能开发",
+      "capability_family": "出口与缓冲容量",
+      "subject": "队列预算",
+      "state": "等候帧超出剩余容量",
+      "invariant": "实际发出才释放等待字节",
+      "observable": "接纳按入口预留字节额度的短期注流",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "wiretide/engine/backlog.py",
+        "wiretide/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/backlog.py",
+          "wiretide/engine/replay.py"
+        ],
+        "functions": [
+          "offer"
+        ]
+      },
+      "extension_seam_id": "budget"
+    },
+    {
+      "id": "1-priority",
+      "task_type": "功能开发",
+      "capability_family": "出口仲裁顺序",
+      "subject": "跨类仲裁",
+      "state": "高类别队首未获资格",
+      "invariant": "低类别的合法队首仍可发",
+      "observable": "用限额信号为饱和出口提供显式拥塞标记",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "wiretide/engine/egress.py",
+        "wiretide/gates/eligibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/egress.py",
+          "wiretide/gates/eligibility.py"
+        ],
+        "functions": [
+          "next_send"
+        ]
+      },
+      "extension_seam_id": "priority"
+    },
+    {
+      "id": "1-deadline",
+      "task_type": "功能开发",
+      "capability_family": "网络时间语义",
+      "subject": "端到端期限",
+      "state": "末端到达恰好等于期限",
+      "invariant": "等于期限应记录零余量及按时",
+      "observable": "生成可证明的端到端期限预算分配",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/traffic/frame.py",
+        "wiretide/analysis/outcomes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/traffic/frame.py",
+          "wiretide/analysis/outcomes.py"
+        ],
+        "functions": [
+          "outcomes"
+        ]
+      },
+      "extension_seam_id": "deadline"
+    },
+    {
+      "id": "1-horizon",
+      "task_type": "功能开发",
+      "capability_family": "帧状态与期限",
+      "subject": "观察时限",
+      "state": "时限处到达或仍在队列",
+      "invariant": "时限内证据与帧期限是不同判断",
+      "observable": "从有限观测构建完整周转的热启动种子",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "wiretide/engine/replay.py",
+        "wiretide/analysis/outcomes.py",
+        "wiretide/analysis/portview.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/replay.py",
+          "wiretide/analysis/outcomes.py",
+          "wiretide/analysis/portview.py"
+        ],
+        "functions": [
+          "run"
+        ]
+      },
+      "extension_seam_id": "horizon"
+    },
+    {
+      "id": "1-identity",
+      "task_type": "功能开发",
+      "capability_family": "逐跳传输及来源",
+      "subject": "对照身份",
+      "state": "一侧无同名号帧",
+      "invariant": "仅双方送达才有数值余量差",
+      "observable": "为可分离的场景派生制作用于第三方比较的映射",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "wiretide/analysis/comparison.py",
+        "wiretide/traffic/frame.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/analysis/comparison.py",
+          "wiretide/traffic/frame.py"
+        ],
+        "functions": [
+          "compare_frames"
+        ]
+      },
+      "extension_seam_id": "identity"
+    },
+    {
+      "id": "1-bundle",
+      "task_type": "功能开发",
+      "capability_family": "网络证据与复算",
+      "subject": "网络回放封存",
+      "state": "内容已改且重算摘要",
+      "invariant": "自洽摘要还需当前模型同结果",
+      "observable": "让第三方核验仅消费明确受影响路径的证据",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "wiretide/exchange/bundle.py",
+        "wiretide/exchange/archive.py",
+        "wiretide/analysis/report.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/exchange/bundle.py",
+          "wiretide/exchange/archive.py",
+          "wiretide/analysis/report.py"
+        ],
+        "functions": [
+          "verify"
+        ]
+      },
+      "extension_seam_id": "bundle"
+    },
+    {
+      "id": "2-phase",
+      "task_type": "功能优化",
+      "capability_family": "网络时间语义",
+      "subject": "相位偏移",
+      "state": "时刻零落入负周期",
+      "invariant": "全局时刻必须按该端口相位定位",
+      "observable": "查询给定时刻时同时给出切换后的有效条目版本",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/gates/clock.py",
+        "wiretide/gates/table.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/gates/clock.py",
+          "wiretide/gates/table.py"
+        ],
+        "functions": [
+          "locate"
+        ]
+      },
+      "workflow_ids": [
+        "gate"
+      ]
+    },
+    {
+      "id": "2-guard",
+      "task_type": "功能优化",
+      "capability_family": "门控策略",
+      "subject": "保护边界",
+      "state": "发送尾部等于保护起点",
+      "invariant": "等值允许，超一微秒须等待",
+      "observable": "提供按类别连续开放的实际关门点",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "wiretide/gates/eligibility.py",
+        "wiretide/gates/clock.py",
+        "wiretide/engine/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/gates/eligibility.py",
+          "wiretide/gates/clock.py",
+          "wiretide/engine/journal.py"
+        ],
+        "functions": [
+          "eligibility"
+        ]
+      },
+      "workflow_ids": [
+        "boundary"
+      ]
+    },
+    {
+      "id": "2-fit",
+      "task_type": "功能优化",
+      "capability_family": "出口与缓冲容量",
+      "subject": "帧长度资格",
+      "state": "开门但周期内没有可用条目",
+      "invariant": "帧大小及线速必须同时达到任一条目",
+      "observable": "在已有入口里区分因尺寸无法发送与仅当前窗不足",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "wiretide/fabric/link.py",
+        "wiretide/gates/eligibility.py",
+        "wiretide/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/fabric/link.py",
+          "wiretide/gates/eligibility.py",
+          "wiretide/engine/replay.py"
+        ],
+        "functions": [
+          "duration"
+        ]
+      },
+      "workflow_ids": [
+        "boundary"
+      ]
+    },
+    {
+      "id": "2-period",
+      "task_type": "功能优化",
+      "capability_family": "网络时间语义",
+      "subject": "流量节拍",
+      "state": "显式重复时间与周期展开",
+      "invariant": "一个流身份保留展开后每次释放",
+      "observable": "对比不同发放片段时显式识别流的真实释放偏移",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/traffic/releases.py",
+        "wiretide/traffic/frame.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/traffic/releases.py",
+          "wiretide/traffic/frame.py"
+        ],
+        "functions": [
+          "expand_frames"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    },
+    {
+      "id": "2-path",
+      "task_type": "功能优化",
+      "capability_family": "逐跳传输及来源",
+      "subject": "转发路径",
+      "state": "两跳按方向连接",
+      "invariant": "每一跳必须具备本流类别和相邻性",
+      "observable": "在路径合法性检查中可定位所有断点对一条流的共同影响",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "wiretide/fabric/path.py",
+        "wiretide/traffic/stream.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/fabric/path.py",
+          "wiretide/traffic/stream.py"
+        ],
+        "functions": [
+          "resolve_path"
+        ]
+      },
+      "workflow_ids": [
+        "intake"
+      ]
+    },
+    {
+      "id": "2-rate",
+      "task_type": "功能优化",
+      "capability_family": "网络时间语义",
+      "subject": "出口序列化",
+      "state": "整数线速与零传播",
+      "invariant": "发送时长向上取整且严格为正",
+      "observable": "从端口复核区区分窗口剩余量与实际已耗线速",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/fabric/link.py",
+        "wiretide/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/fabric/link.py",
+          "wiretide/engine/replay.py"
+        ],
+        "functions": [
+          "duration"
+        ]
+      },
+      "workflow_ids": [
+        "trace"
+      ]
+    },
+    {
+      "id": "2-propagation",
+      "task_type": "功能优化",
+      "capability_family": "逐跳传输及来源",
+      "subject": "传播",
+      "state": "帧发完后在途",
+      "invariant": "下游入队必须计入传播",
+      "observable": "逐帧复核将下游等待与上游在途作因果拆分",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "wiretide/engine/replay.py",
+        "wiretide/analysis/trace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/replay.py",
+          "wiretide/analysis/trace.py"
+        ],
+        "functions": [
+          "frame_trace"
+        ]
+      },
+      "workflow_ids": [
+        "trace"
+      ]
+    },
+    {
+      "id": "2-fifo",
+      "task_type": "功能优化",
+      "capability_family": "出口仲裁顺序",
+      "subject": "等候队列",
+      "state": "同类别多帧堵塞",
+      "invariant": "队首不得被同类别后继越过",
+      "observable": "回放复核显示队首阻塞及后继帧不能越过的时段",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "wiretide/engine/backlog.py",
+        "wiretide/engine/egress.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/backlog.py",
+          "wiretide/engine/egress.py"
+        ],
+        "functions": [
+          "head"
+        ]
+      },
+      "workflow_ids": [
+        "contention"
+      ]
+    },
+    {
+      "id": "2-simultaneous",
+      "task_type": "功能优化",
+      "capability_family": "网络时间语义",
+      "subject": "同刻到达",
+      "state": "双上游与本地释放共时",
+      "invariant": "同刻接收后才做竞争选择",
+      "observable": "对照识别上游同刻入队与下游顺位变更的传播关系",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/engine/agenda.py",
+        "wiretide/engine/replay.py",
+        "wiretide/engine/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/agenda.py",
+          "wiretide/engine/replay.py",
+          "wiretide/engine/journal.py"
+        ],
+        "functions": [
+          "batches"
+        ]
+      },
+      "workflow_ids": [
+        "contention"
+      ]
+    },
+    {
+      "id": "2-budget",
+      "task_type": "功能优化",
+      "capability_family": "出口与缓冲容量",
+      "subject": "队列预算",
+      "state": "等候帧超出剩余容量",
+      "invariant": "实际发出才释放等待字节",
+      "observable": "用字节峰值和可恢复余量完善现有端口占用检查",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "wiretide/engine/backlog.py",
+        "wiretide/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/backlog.py",
+          "wiretide/engine/replay.py"
+        ],
+        "functions": [
+          "offer"
+        ]
+      },
+      "workflow_ids": [
+        "contention"
+      ]
+    },
+    {
+      "id": "2-priority",
+      "task_type": "功能优化",
+      "capability_family": "出口仲裁顺序",
+      "subject": "跨类仲裁",
+      "state": "高类别队首未获资格",
+      "invariant": "低类别的合法队首仍可发",
+      "observable": "已有轨迹解释高类别队首不合格时发出的低类别帧",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "wiretide/engine/egress.py",
+        "wiretide/gates/eligibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/egress.py",
+          "wiretide/gates/eligibility.py"
+        ],
+        "functions": [
+          "next_send"
+        ]
+      },
+      "workflow_ids": [
+        "contention"
+      ]
+    },
+    {
+      "id": "2-deadline",
+      "task_type": "功能优化",
+      "capability_family": "网络时间语义",
+      "subject": "端到端期限",
+      "state": "末端到达恰好等于期限",
+      "invariant": "等于期限应记录零余量及按时",
+      "observable": "对照按相同期限承诺展示余量和送达资格变化",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/traffic/frame.py",
+        "wiretide/analysis/outcomes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/traffic/frame.py",
+          "wiretide/analysis/outcomes.py"
+        ],
+        "functions": [
+          "outcomes"
+        ]
+      },
+      "workflow_ids": [
+        "boundary"
+      ]
+    },
+    {
+      "id": "2-horizon",
+      "task_type": "功能优化",
+      "capability_family": "帧状态与期限",
+      "subject": "观察时限",
+      "state": "时限处到达或仍在队列",
+      "invariant": "时限内证据与帧期限是不同判断",
+      "observable": "观察末端补足窗口内排队与时限外待到达的解释",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "wiretide/engine/replay.py",
+        "wiretide/analysis/outcomes.py",
+        "wiretide/analysis/portview.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/replay.py",
+          "wiretide/analysis/outcomes.py",
+          "wiretide/analysis/portview.py"
+        ],
+        "functions": [
+          "run"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    },
+    {
+      "id": "2-identity",
+      "task_type": "功能优化",
+      "capability_family": "逐跳传输及来源",
+      "subject": "对照身份",
+      "state": "一侧无同名号帧",
+      "invariant": "仅双方送达才有数值余量差",
+      "observable": "对照为释放计划插入和删减保留业务身份可追溯性",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "wiretide/analysis/comparison.py",
+        "wiretide/traffic/frame.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/analysis/comparison.py",
+          "wiretide/traffic/frame.py"
+        ],
+        "functions": [
+          "compare_frames"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "2-bundle",
+      "task_type": "功能优化",
+      "capability_family": "网络证据与复算",
+      "subject": "网络回放封存",
+      "state": "内容已改且重算摘要",
+      "invariant": "自洽摘要还需当前模型同结果",
+      "observable": "核验输入报告结构兼容时复用等价历史模型",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "wiretide/exchange/bundle.py",
+        "wiretide/exchange/archive.py",
+        "wiretide/analysis/report.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/exchange/bundle.py",
+          "wiretide/exchange/archive.py",
+          "wiretide/analysis/report.py"
+        ],
+        "functions": [
+          "verify"
+        ]
+      },
+      "workflow_ids": [
+        "verify"
+      ]
+    },
+    {
+      "id": "3-phase",
+      "task_type": "质量保障",
+      "capability_family": "网络时间语义",
+      "subject": "相位偏移",
+      "state": "时刻零落入负周期",
+      "invariant": "全局时刻必须按该端口相位定位",
+      "observable": "以负周期和零相位案例独立验证模运算",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/gates/clock.py",
+        "wiretide/gates/table.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/gates/clock.py",
+          "wiretide/gates/table.py"
+        ],
+        "functions": [
+          "locate"
+        ]
+      },
+      "workflow_ids": [
+        "gate"
+      ]
+    },
+    {
+      "id": "3-guard",
+      "task_type": "质量保障",
+      "capability_family": "门控策略",
+      "subject": "保护边界",
+      "state": "发送尾部等于保护起点",
+      "invariant": "等值允许，超一微秒须等待",
+      "observable": "生成保护边界前后恰一微秒的成对短输入",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "wiretide/gates/eligibility.py",
+        "wiretide/gates/clock.py",
+        "wiretide/engine/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/gates/eligibility.py",
+          "wiretide/gates/clock.py",
+          "wiretide/engine/journal.py"
+        ],
+        "functions": [
+          "eligibility"
+        ]
+      },
+      "workflow_ids": [
+        "boundary"
+      ]
+    },
+    {
+      "id": "3-fit",
+      "task_type": "质量保障",
+      "capability_family": "出口与缓冲容量",
+      "subject": "帧长度资格",
+      "state": "开门但周期内没有可用条目",
+      "invariant": "帧大小及线速必须同时达到任一条目",
+      "observable": "用不同速率下同帧的合法条目变化校验资格",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "wiretide/fabric/link.py",
+        "wiretide/gates/eligibility.py",
+        "wiretide/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/fabric/link.py",
+          "wiretide/gates/eligibility.py",
+          "wiretide/engine/replay.py"
+        ],
+        "functions": [
+          "duration"
+        ]
+      },
+      "workflow_ids": [
+        "boundary"
+      ]
+    },
+    {
+      "id": "3-period",
+      "task_type": "质量保障",
+      "capability_family": "网络时间语义",
+      "subject": "流量节拍",
+      "state": "显式重复时间与周期展开",
+      "invariant": "一个流身份保留展开后每次释放",
+      "observable": "用显式和周期输入的等价释放序列比对事件",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/traffic/releases.py",
+        "wiretide/traffic/frame.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/traffic/releases.py",
+          "wiretide/traffic/frame.py"
+        ],
+        "functions": [
+          "expand_frames"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    },
+    {
+      "id": "3-path",
+      "task_type": "质量保障",
+      "capability_family": "逐跳传输及来源",
+      "subject": "转发路径",
+      "state": "两跳按方向连接",
+      "invariant": "每一跳必须具备本流类别和相邻性",
+      "observable": "按有向连通与环路条件构造可独立验证的错误合同",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "wiretide/fabric/path.py",
+        "wiretide/traffic/stream.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/fabric/path.py",
+          "wiretide/traffic/stream.py"
+        ],
+        "functions": [
+          "resolve_path"
+        ]
+      },
+      "workflow_ids": [
+        "intake"
+      ]
+    },
+    {
+      "id": "3-rate",
+      "task_type": "质量保障",
+      "capability_family": "网络时间语义",
+      "subject": "出口序列化",
+      "state": "整数线速与零传播",
+      "invariant": "发送时长向上取整且严格为正",
+      "observable": "以非整数线速帧时长验证上取整",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/fabric/link.py",
+        "wiretide/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/fabric/link.py",
+          "wiretide/engine/replay.py"
+        ],
+        "functions": [
+          "duration"
+        ]
+      },
+      "workflow_ids": [
+        "trace"
+      ]
+    },
+    {
+      "id": "3-propagation",
+      "task_type": "质量保障",
+      "capability_family": "逐跳传输及来源",
+      "subject": "传播",
+      "state": "帧发完后在途",
+      "invariant": "下游入队必须计入传播",
+      "observable": "在零传播和正传播交界验证存储转发",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "wiretide/engine/replay.py",
+        "wiretide/analysis/trace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/replay.py",
+          "wiretide/analysis/trace.py"
+        ],
+        "functions": [
+          "frame_trace"
+        ]
+      },
+      "workflow_ids": [
+        "trace"
+      ]
+    },
+    {
+      "id": "3-fifo",
+      "task_type": "质量保障",
+      "capability_family": "出口仲裁顺序",
+      "subject": "等候队列",
+      "state": "同类别多帧堵塞",
+      "invariant": "队首不得被同类别后继越过",
+      "observable": "用长队首和短后继帧验证无越序",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "wiretide/engine/backlog.py",
+        "wiretide/engine/egress.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/backlog.py",
+          "wiretide/engine/egress.py"
+        ],
+        "functions": [
+          "head"
+        ]
+      },
+      "workflow_ids": [
+        "contention"
+      ]
+    },
+    {
+      "id": "3-simultaneous",
+      "task_type": "质量保障",
+      "capability_family": "网络时间语义",
+      "subject": "同刻到达",
+      "state": "双上游与本地释放共时",
+      "invariant": "同刻接收后才做竞争选择",
+      "observable": "用独立短步进真值校核同刻仲裁证据",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/engine/agenda.py",
+        "wiretide/engine/replay.py",
+        "wiretide/engine/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/agenda.py",
+          "wiretide/engine/replay.py",
+          "wiretide/engine/journal.py"
+        ],
+        "functions": [
+          "batches"
+        ]
+      },
+      "workflow_ids": [
+        "contention"
+      ]
+    },
+    {
+      "id": "3-budget",
+      "task_type": "质量保障",
+      "capability_family": "出口与缓冲容量",
+      "subject": "队列预算",
+      "state": "等候帧超出剩余容量",
+      "invariant": "实际发出才释放等待字节",
+      "observable": "按恰满、超一字节及同刻出队验证容量时序",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "wiretide/engine/backlog.py",
+        "wiretide/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/backlog.py",
+          "wiretide/engine/replay.py"
+        ],
+        "functions": [
+          "offer"
+        ]
+      },
+      "workflow_ids": [
+        "contention"
+      ]
+    },
+    {
+      "id": "3-priority",
+      "task_type": "质量保障",
+      "capability_family": "出口仲裁顺序",
+      "subject": "跨类仲裁",
+      "state": "高类别队首未获资格",
+      "invariant": "低类别的合法队首仍可发",
+      "observable": "检查高类不可发与两类都可发时的选择区别",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "wiretide/engine/egress.py",
+        "wiretide/gates/eligibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/egress.py",
+          "wiretide/gates/eligibility.py"
+        ],
+        "functions": [
+          "next_send"
+        ]
+      },
+      "workflow_ids": [
+        "contention"
+      ]
+    },
+    {
+      "id": "3-deadline",
+      "task_type": "质量保障",
+      "capability_family": "网络时间语义",
+      "subject": "端到端期限",
+      "state": "末端到达恰好等于期限",
+      "invariant": "等于期限应记录零余量及按时",
+      "observable": "跨两个端口验证零余量与负余量的判定转折",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/traffic/frame.py",
+        "wiretide/analysis/outcomes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/traffic/frame.py",
+          "wiretide/analysis/outcomes.py"
+        ],
+        "functions": [
+          "outcomes"
+        ]
+      },
+      "workflow_ids": [
+        "boundary"
+      ]
+    },
+    {
+      "id": "3-horizon",
+      "task_type": "质量保障",
+      "capability_family": "帧状态与期限",
+      "subject": "观察时限",
+      "state": "时限处到达或仍在队列",
+      "invariant": "时限内证据与帧期限是不同判断",
+      "observable": "按时限前、时限当刻及下一刻检查终末状态",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "wiretide/engine/replay.py",
+        "wiretide/analysis/outcomes.py",
+        "wiretide/analysis/portview.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/replay.py",
+          "wiretide/analysis/outcomes.py",
+          "wiretide/analysis/portview.py"
+        ],
+        "functions": [
+          "run"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    },
+    {
+      "id": "3-identity",
+      "task_type": "质量保障",
+      "capability_family": "逐跳传输及来源",
+      "subject": "对照身份",
+      "state": "一侧无同名号帧",
+      "invariant": "仅双方送达才有数值余量差",
+      "observable": "用同名不同序号的构造核验对照身份",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "wiretide/analysis/comparison.py",
+        "wiretide/traffic/frame.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/analysis/comparison.py",
+          "wiretide/traffic/frame.py"
+        ],
+        "functions": [
+          "compare_frames"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "3-bundle",
+      "task_type": "质量保障",
+      "capability_family": "网络证据与复算",
+      "subject": "网络回放封存",
+      "state": "内容已改且重算摘要",
+      "invariant": "自洽摘要还需当前模型同结果",
+      "observable": "构造摘要自洽但网络结果不自洽的核验输入",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "wiretide/exchange/bundle.py",
+        "wiretide/exchange/archive.py",
+        "wiretide/analysis/report.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/exchange/bundle.py",
+          "wiretide/exchange/archive.py",
+          "wiretide/analysis/report.py"
+        ],
+        "functions": [
+          "verify"
+        ]
+      },
+      "workflow_ids": [
+        "verify"
+      ]
+    },
+    {
+      "id": "4-phase",
+      "task_type": "技术讨论",
+      "capability_family": "网络时间语义",
+      "subject": "相位偏移",
+      "state": "时刻零落入负周期",
+      "invariant": "全局时刻必须按该端口相位定位",
+      "observable": "比较相位固定偏移与各出口生效时间的兼容表达",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/gates/clock.py",
+        "wiretide/gates/table.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/gates/clock.py",
+          "wiretide/gates/table.py"
+        ],
+        "functions": [
+          "locate"
+        ]
+      },
+      "workflow_ids": [
+        "gate"
+      ]
+    },
+    {
+      "id": "4-guard",
+      "task_type": "技术讨论",
+      "capability_family": "门控策略",
+      "subject": "保护边界",
+      "state": "发送尾部等于保护起点",
+      "invariant": "等值允许，超一微秒须等待",
+      "observable": "比较定时保护和线速字节保护的迁移取舍",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "wiretide/gates/eligibility.py",
+        "wiretide/gates/clock.py",
+        "wiretide/engine/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/gates/eligibility.py",
+          "wiretide/gates/clock.py",
+          "wiretide/engine/journal.py"
+        ],
+        "functions": [
+          "eligibility"
+        ]
+      },
+      "workflow_ids": [
+        "boundary"
+      ]
+    },
+    {
+      "id": "4-fit",
+      "task_type": "技术讨论",
+      "capability_family": "出口与缓冲容量",
+      "subject": "帧长度资格",
+      "state": "开门但周期内没有可用条目",
+      "invariant": "帧大小及线速必须同时达到任一条目",
+      "observable": "解释最大帧预留和逐帧资格的承诺边界",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "wiretide/fabric/link.py",
+        "wiretide/gates/eligibility.py",
+        "wiretide/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/fabric/link.py",
+          "wiretide/gates/eligibility.py",
+          "wiretide/engine/replay.py"
+        ],
+        "functions": [
+          "duration"
+        ]
+      },
+      "workflow_ids": [
+        "boundary"
+      ]
+    },
+    {
+      "id": "4-period",
+      "task_type": "技术讨论",
+      "capability_family": "网络时间语义",
+      "subject": "流量节拍",
+      "state": "显式重复时间与周期展开",
+      "invariant": "一个流身份保留展开后每次释放",
+      "observable": "比较周期计划完整覆盖和短窗口抽样可证明的范围",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/traffic/releases.py",
+        "wiretide/traffic/frame.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/traffic/releases.py",
+          "wiretide/traffic/frame.py"
+        ],
+        "functions": [
+          "expand_frames"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    },
+    {
+      "id": "4-path",
+      "task_type": "技术讨论",
+      "capability_family": "逐跳传输及来源",
+      "subject": "转发路径",
+      "state": "两跳按方向连接",
+      "invariant": "每一跳必须具备本流类别和相邻性",
+      "observable": "比较固定路径校核和给定拓扑的路径建议能保证什么",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "wiretide/fabric/path.py",
+        "wiretide/traffic/stream.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/fabric/path.py",
+          "wiretide/traffic/stream.py"
+        ],
+        "functions": [
+          "resolve_path"
+        ]
+      },
+      "workflow_ids": [
+        "intake"
+      ]
+    },
+    {
+      "id": "4-rate",
+      "task_type": "技术讨论",
+      "capability_family": "网络时间语义",
+      "subject": "出口序列化",
+      "state": "整数线速与零传播",
+      "invariant": "发送时长向上取整且严格为正",
+      "observable": "比较整数计时误差对低速和高速出口的累积影响",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/fabric/link.py",
+        "wiretide/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/fabric/link.py",
+          "wiretide/engine/replay.py"
+        ],
+        "functions": [
+          "duration"
+        ]
+      },
+      "workflow_ids": [
+        "trace"
+      ]
+    },
+    {
+      "id": "4-propagation",
+      "task_type": "技术讨论",
+      "capability_family": "逐跳传输及来源",
+      "subject": "传播",
+      "state": "帧发完后在途",
+      "invariant": "下游入队必须计入传播",
+      "observable": "评估最后一位转发和提前转发的证据差异",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "wiretide/engine/replay.py",
+        "wiretide/analysis/trace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/replay.py",
+          "wiretide/analysis/trace.py"
+        ],
+        "functions": [
+          "frame_trace"
+        ]
+      },
+      "workflow_ids": [
+        "trace"
+      ]
+    },
+    {
+      "id": "4-fifo",
+      "task_type": "技术讨论",
+      "capability_family": "出口仲裁顺序",
+      "subject": "等候队列",
+      "state": "同类别多帧堵塞",
+      "invariant": "队首不得被同类别后继越过",
+      "observable": "分析按字节和按帧容量的台架适配边界",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "wiretide/engine/backlog.py",
+        "wiretide/engine/egress.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/backlog.py",
+          "wiretide/engine/egress.py"
+        ],
+        "functions": [
+          "head"
+        ]
+      },
+      "workflow_ids": [
+        "contention"
+      ]
+    },
+    {
+      "id": "4-simultaneous",
+      "task_type": "技术讨论",
+      "capability_family": "网络时间语义",
+      "subject": "同刻到达",
+      "state": "双上游与本地释放共时",
+      "invariant": "同刻接收后才做竞争选择",
+      "observable": "分析批同刻与物理输入带时间不确定性的证据差异",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/engine/agenda.py",
+        "wiretide/engine/replay.py",
+        "wiretide/engine/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/agenda.py",
+          "wiretide/engine/replay.py",
+          "wiretide/engine/journal.py"
+        ],
+        "functions": [
+          "batches"
+        ]
+      },
+      "workflow_ids": [
+        "contention"
+      ]
+    },
+    {
+      "id": "4-budget",
+      "task_type": "技术讨论",
+      "capability_family": "出口与缓冲容量",
+      "subject": "队列预算",
+      "state": "等候帧超出剩余容量",
+      "invariant": "实际发出才释放等待字节",
+      "observable": "评估预算模型对合流突发和正常出队的影响",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "wiretide/engine/backlog.py",
+        "wiretide/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/backlog.py",
+          "wiretide/engine/replay.py"
+        ],
+        "functions": [
+          "offer"
+        ]
+      },
+      "workflow_ids": [
+        "contention"
+      ]
+    },
+    {
+      "id": "4-priority",
+      "task_type": "技术讨论",
+      "capability_family": "出口仲裁顺序",
+      "subject": "跨类仲裁",
+      "state": "高类别队首未获资格",
+      "invariant": "低类别的合法队首仍可发",
+      "observable": "讨论严格优先和长期公平在门控约束下的不同目标",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "wiretide/engine/egress.py",
+        "wiretide/gates/eligibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/egress.py",
+          "wiretide/gates/eligibility.py"
+        ],
+        "functions": [
+          "next_send"
+        ]
+      },
+      "workflow_ids": [
+        "contention"
+      ]
+    },
+    {
+      "id": "4-deadline",
+      "task_type": "技术讨论",
+      "capability_family": "网络时间语义",
+      "subject": "端到端期限",
+      "state": "末端到达恰好等于期限",
+      "invariant": "等于期限应记录零余量及按时",
+      "observable": "比较签订到达期限和内部队列期限的解释范围",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/traffic/frame.py",
+        "wiretide/analysis/outcomes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/traffic/frame.py",
+          "wiretide/analysis/outcomes.py"
+        ],
+        "functions": [
+          "outcomes"
+        ]
+      },
+      "workflow_ids": [
+        "boundary"
+      ]
+    },
+    {
+      "id": "4-horizon",
+      "task_type": "技术讨论",
+      "capability_family": "帧状态与期限",
+      "subject": "观察时限",
+      "state": "时限处到达或仍在队列",
+      "invariant": "时限内证据与帧期限是不同判断",
+      "observable": "分析有限回放能证明必然晚到的条件",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "wiretide/engine/replay.py",
+        "wiretide/analysis/outcomes.py",
+        "wiretide/analysis/portview.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/replay.py",
+          "wiretide/analysis/outcomes.py",
+          "wiretide/analysis/portview.py"
+        ],
+        "functions": [
+          "run"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    },
+    {
+      "id": "4-identity",
+      "task_type": "技术讨论",
+      "capability_family": "逐跳传输及来源",
+      "subject": "对照身份",
+      "state": "一侧无同名号帧",
+      "invariant": "仅双方送达才有数值余量差",
+      "observable": "分析用计划顺序对齐和用线上身份对齐的可追溯性",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "wiretide/analysis/comparison.py",
+        "wiretide/traffic/frame.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/analysis/comparison.py",
+          "wiretide/traffic/frame.py"
+        ],
+        "functions": [
+          "compare_frames"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "4-bundle",
+      "task_type": "技术讨论",
+      "capability_family": "网络证据与复算",
+      "subject": "网络回放封存",
+      "state": "内容已改且重算摘要",
+      "invariant": "自洽摘要还需当前模型同结果",
+      "observable": "比较重算模型与静态交接回放的可信边界",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "wiretide/exchange/bundle.py",
+        "wiretide/exchange/archive.py",
+        "wiretide/analysis/report.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/exchange/bundle.py",
+          "wiretide/exchange/archive.py",
+          "wiretide/analysis/report.py"
+        ],
+        "functions": [
+          "verify"
+        ]
+      },
+      "workflow_ids": [
+        "verify"
+      ]
+    },
+    {
+      "id": "5-phase",
+      "task_type": "泛Agent需求",
+      "capability_family": "网络时间语义",
+      "subject": "相位偏移",
+      "state": "时刻零落入负周期",
+      "invariant": "全局时刻必须按该端口相位定位",
+      "observable": "为两种相位初始化整理台架最早可观测时间",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/gates/clock.py",
+        "wiretide/gates/table.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/gates/clock.py",
+          "wiretide/gates/table.py"
+        ],
+        "functions": [
+          "locate"
+        ]
+      },
+      "workflow_ids": [
+        "gate"
+      ]
+    },
+    {
+      "id": "5-guard",
+      "task_type": "泛Agent需求",
+      "capability_family": "门控策略",
+      "subject": "保护边界",
+      "state": "发送尾部等于保护起点",
+      "invariant": "等值允许，超一微秒须等待",
+      "observable": "生成恰贴保护尾部的设备复测输入和观测点",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "wiretide/gates/eligibility.py",
+        "wiretide/gates/clock.py",
+        "wiretide/engine/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/gates/eligibility.py",
+          "wiretide/gates/clock.py",
+          "wiretide/engine/journal.py"
+        ],
+        "functions": [
+          "eligibility"
+        ]
+      },
+      "workflow_ids": [
+        "boundary"
+      ]
+    },
+    {
+      "id": "5-fit",
+      "task_type": "泛Agent需求",
+      "capability_family": "出口与缓冲容量",
+      "subject": "帧长度资格",
+      "state": "开门但周期内没有可用条目",
+      "invariant": "帧大小及线速必须同时达到任一条目",
+      "observable": "提供能把线速不足与短门窗分开的实验流量",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "wiretide/fabric/link.py",
+        "wiretide/gates/eligibility.py",
+        "wiretide/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/fabric/link.py",
+          "wiretide/gates/eligibility.py",
+          "wiretide/engine/replay.py"
+        ],
+        "functions": [
+          "duration"
+        ]
+      },
+      "workflow_ids": [
+        "boundary"
+      ]
+    },
+    {
+      "id": "5-period",
+      "task_type": "泛Agent需求",
+      "capability_family": "网络时间语义",
+      "subject": "流量节拍",
+      "state": "显式重复时间与周期展开",
+      "invariant": "一个流身份保留展开后每次释放",
+      "observable": "将显式和周期波形转换成可供同步注流的等价轨迹",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/traffic/releases.py",
+        "wiretide/traffic/frame.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/traffic/releases.py",
+          "wiretide/traffic/frame.py"
+        ],
+        "functions": [
+          "expand_frames"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    },
+    {
+      "id": "5-path",
+      "task_type": "泛Agent需求",
+      "capability_family": "逐跳传输及来源",
+      "subject": "转发路径",
+      "state": "两跳按方向连接",
+      "invariant": "每一跳必须具备本流类别和相邻性",
+      "observable": "从配置样例人工提取拓扑和类别的复测卡片",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "wiretide/fabric/path.py",
+        "wiretide/traffic/stream.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/fabric/path.py",
+          "wiretide/traffic/stream.py"
+        ],
+        "functions": [
+          "resolve_path"
+        ]
+      },
+      "workflow_ids": [
+        "intake"
+      ]
+    },
+    {
+      "id": "5-rate",
+      "task_type": "泛Agent需求",
+      "capability_family": "网络时间语义",
+      "subject": "出口序列化",
+      "state": "整数线速与零传播",
+      "invariant": "发送时长向上取整且严格为正",
+      "observable": "从逐跳实际时长整理对外速率标定参考数据",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/fabric/link.py",
+        "wiretide/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/fabric/link.py",
+          "wiretide/engine/replay.py"
+        ],
+        "functions": [
+          "duration"
+        ]
+      },
+      "workflow_ids": [
+        "trace"
+      ]
+    },
+    {
+      "id": "5-propagation",
+      "task_type": "泛Agent需求",
+      "capability_family": "逐跳传输及来源",
+      "subject": "传播",
+      "state": "帧发完后在途",
+      "invariant": "下游入队必须计入传播",
+      "observable": "制作分离物理传播与下游等待的台架样本包",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "wiretide/engine/replay.py",
+        "wiretide/analysis/trace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/replay.py",
+          "wiretide/analysis/trace.py"
+        ],
+        "functions": [
+          "frame_trace"
+        ]
+      },
+      "workflow_ids": [
+        "trace"
+      ]
+    },
+    {
+      "id": "5-fifo",
+      "task_type": "泛Agent需求",
+      "capability_family": "出口仲裁顺序",
+      "subject": "等候队列",
+      "state": "同类别多帧堵塞",
+      "invariant": "队首不得被同类别后继越过",
+      "observable": "准备长帧挡住短帧的可导入观测材料",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "wiretide/engine/backlog.py",
+        "wiretide/engine/egress.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/backlog.py",
+          "wiretide/engine/egress.py"
+        ],
+        "functions": [
+          "head"
+        ]
+      },
+      "workflow_ids": [
+        "contention"
+      ]
+    },
+    {
+      "id": "5-simultaneous",
+      "task_type": "泛Agent需求",
+      "capability_family": "网络时间语义",
+      "subject": "同刻到达",
+      "state": "双上游与本地释放共时",
+      "invariant": "同刻接收后才做竞争选择",
+      "observable": "从两支共时流提取判明是否发生竞争的读取清单",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/engine/agenda.py",
+        "wiretide/engine/replay.py",
+        "wiretide/engine/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/agenda.py",
+          "wiretide/engine/replay.py",
+          "wiretide/engine/journal.py"
+        ],
+        "functions": [
+          "batches"
+        ]
+      },
+      "workflow_ids": [
+        "contention"
+      ]
+    },
+    {
+      "id": "5-budget",
+      "task_type": "泛Agent需求",
+      "capability_family": "出口与缓冲容量",
+      "subject": "队列预算",
+      "state": "等候帧超出剩余容量",
+      "invariant": "实际发出才释放等待字节",
+      "observable": "生成边缘队伍大小与峰值读取的互证数据",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "wiretide/engine/backlog.py",
+        "wiretide/engine/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/backlog.py",
+          "wiretide/engine/replay.py"
+        ],
+        "functions": [
+          "offer"
+        ]
+      },
+      "workflow_ids": [
+        "contention"
+      ]
+    },
+    {
+      "id": "5-priority",
+      "task_type": "泛Agent需求",
+      "capability_family": "出口仲裁顺序",
+      "subject": "跨类仲裁",
+      "state": "高类别队首未获资格",
+      "invariant": "低类别的合法队首仍可发",
+      "observable": "汇总高低类挤占下最少读数可识别的两条路径",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "wiretide/engine/egress.py",
+        "wiretide/gates/eligibility.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/egress.py",
+          "wiretide/gates/eligibility.py"
+        ],
+        "functions": [
+          "next_send"
+        ]
+      },
+      "workflow_ids": [
+        "contention"
+      ]
+    },
+    {
+      "id": "5-deadline",
+      "task_type": "泛Agent需求",
+      "capability_family": "网络时间语义",
+      "subject": "端到端期限",
+      "state": "末端到达恰好等于期限",
+      "invariant": "等于期限应记录零余量及按时",
+      "observable": "导出三种期限结论的实验端点与可重算输入",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "wiretide/traffic/frame.py",
+        "wiretide/analysis/outcomes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/traffic/frame.py",
+          "wiretide/analysis/outcomes.py"
+        ],
+        "functions": [
+          "outcomes"
+        ]
+      },
+      "workflow_ids": [
+        "boundary"
+      ]
+    },
+    {
+      "id": "5-horizon",
+      "task_type": "泛Agent需求",
+      "capability_family": "帧状态与期限",
+      "subject": "观察时限",
+      "state": "时限处到达或仍在队列",
+      "invariant": "时限内证据与帧期限是不同判断",
+      "observable": "为定时截断复测打包观察区间和最后实际在途帧",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "wiretide/engine/replay.py",
+        "wiretide/analysis/outcomes.py",
+        "wiretide/analysis/portview.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/replay.py",
+          "wiretide/analysis/outcomes.py",
+          "wiretide/analysis/portview.py"
+        ],
+        "functions": [
+          "run"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    },
+    {
+      "id": "5-identity",
+      "task_type": "泛Agent需求",
+      "capability_family": "逐跳传输及来源",
+      "subject": "对照身份",
+      "state": "一侧无同名号帧",
+      "invariant": "仅双方送达才有数值余量差",
+      "observable": "为配对实验的同一探针制作身份与参数变更映射",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "wiretide/analysis/comparison.py",
+        "wiretide/traffic/frame.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/analysis/comparison.py",
+          "wiretide/traffic/frame.py"
+        ],
+        "functions": [
+          "compare_frames"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "5-bundle",
+      "task_type": "泛Agent需求",
+      "capability_family": "网络证据与复算",
+      "subject": "网络回放封存",
+      "state": "内容已改且重算摘要",
+      "invariant": "自洽摘要还需当前模型同结果",
+      "observable": "交接可重算与可自证的两份材料及各自使用场合",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "wiretide/exchange/bundle.py",
+        "wiretide/exchange/archive.py",
+        "wiretide/analysis/report.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/exchange/bundle.py",
+          "wiretide/exchange/archive.py",
+          "wiretide/analysis/report.py"
+        ],
+        "functions": [
+          "verify"
+        ]
+      },
+      "workflow_ids": [
+        "verify"
+      ]
+    },
+    {
+      "id": "diagnosis-fork",
+      "task_type": "问题排查与诊断",
+      "capability_family": "逐跳传输及来源",
+      "subject": "合流端口丢弃",
+      "state": "已产生真实丢弃事件",
+      "invariant": "容量事实必须由真实入队与发帧归因",
+      "observable": "从逐跳轨迹和端口证据确定首次资源约束",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "wiretide/engine/agenda.py",
+        "wiretide/engine/backlog.py",
+        "wiretide/analysis/trace.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "wiretide/engine/agenda.py",
+          "wiretide/engine/backlog.py",
+          "wiretide/analysis/trace.py"
+        ],
+        "functions": [
+          "offer",
+          "frame_trace"
+        ]
+      },
+      "workflow_ids": [
+        "contention",
+        "trace"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="帧汐以太网出口门控验算工作台">
+  <title>帧汐 · 以太网门控验算</title>
+  <link rel="stylesheet" href="/desk.css">
+  <script src="/desk.js" type="module"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="/" aria-label="帧汐主页"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>帧汐 <small>WIRETIDE</small></a>
+    <span class="workspace-label">以太网门控验算</span>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div><h1 id="page-title">出口门控回放</h1><p>沿固定路径验算帧的排队、序列化和送达期限。</p></div>
+      <div class="sample-control"><label for="samples">场景示例</label><select id="samples" aria-label="场景示例"></select></div>
+    </section>
+    <div class="layout">
+      <aside class="editor surface" aria-labelledby="editor-title">
+        <div class="panel-title"><h2 id="editor-title">场景输入</h2><label class="file-control">导入 JSON<input id="import" type="file" accept=".json,application/json"></label></div>
+        <label class="sr-only" for="scenario">场景 JSON</label>
+        <textarea id="scenario" spellcheck="false" autocapitalize="off" placeholder="粘贴场景 JSON"></textarea>
+        <button id="run" class="primary" type="button">运行回放 <span aria-hidden="true">↗</span></button>
+        <div class="secondary-actions"><button id="baseline" type="button">设为对照基准</button><button id="seal" type="button">封存回放</button></div>
+        <div id="base-info" class="editor-note">尚未设置对照基准</div>
+        <a id="download" hidden>下载交接件</a>
+        <label class="file-control verify-control">核验交接件<input id="verify" type="file" accept=".json,application/json"></label>
+      </aside>
+      <section class="result" aria-labelledby="scene-title">
+        <p id="message" class="message" role="status" aria-live="polite">正在载入内置场景…</p>
+        <div class="surface overview">
+          <div class="panel-title"><div><h2 id="scene-title">回放结果</h2><p id="scene-detail"></p></div><button id="compare" type="button">与基准对照</button></div>
+          <div class="totals" id="totals"></div>
+          <div class="chart-section">
+            <div class="chart-heading"><h3>出口占用</h3><ul class="legend"><li><b class="chip urgent"></b>类别 7</li><li><b class="chip routine"></b>类别 4</li><li><b class="chip bulk"></b>其他类别</li></ul></div>
+            <canvas id="timeline" aria-label="出口发帧时间图。每段发帧的数值见下方出口占用明细。"></canvas>
+          </div>
+        </div>
+        <section class="surface detail" aria-labelledby="detail-title">
+          <div class="panel-title"><h2 id="detail-title">事件复核</h2></div>
+          <div class="detail-controls">
+            <label for="frame">帧 <select id="frame"></select></label>
+            <button id="trace" type="button">查看轨迹</button>
+            <label for="port">出口 <select id="port"></select></label>
+            <button id="ports" type="button">占用明细</button>
+            <label for="at">时刻 <input id="at" type="number" min="0" value="0"></label>
+            <button id="gate" type="button">门窗</button>
+          </div>
+          <div id="inspection" aria-live="polite"></div>
+        </section>
+        <section class="surface frame-panel" aria-labelledby="frames-title">
+          <div class="panel-title"><h2 id="frames-title">帧交付</h2><span>时间单位 µs</span></div>
+          <div class="table-wrap"><table><thead><tr><th scope="col">帧</th><th scope="col">状态</th><th scope="col">释放</th><th scope="col">期限</th><th scope="col">到达</th><th scope="col">余量</th></tr></thead><tbody id="frames"></tbody></table></div>
+        </section>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
