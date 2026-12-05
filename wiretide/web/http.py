@@ -7,13 +7,15 @@ from urllib.parse import urlsplit
 
 from wiretide.application import Workbench
 from wiretide.contracts import MAX_BODY, InputError
-from wiretide.examples import SAMPLES, load_sample
+from wiretide.examples import (ADMISSION_SAMPLES, SAMPLES, load_admission_sample,
+                               load_sample)
 from wiretide.exchange.codec import decode, encode
 
 ASSETS = Path(__file__).resolve().parent / 'assets'
 FILES = {'/': ('index.html', 'text/html'), '/desk.css': ('desk.css', 'text/css'),
          '/desk.js': ('desk.js', 'text/javascript')}
-POST = {'replay', 'trace', 'ports', 'gate', 'compare', 'seal', 'verify'}
+POST = {'replay', 'trace', 'ports', 'gate', 'compare', 'seal', 'verify',
+        'admit', 'admission'}
 
 
 class Server(ThreadingHTTPServer):
@@ -60,6 +62,11 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, SAMPLES)
         elif path.startswith('/api/sample/'):
             self._json(200, load_sample(path.removeprefix('/api/sample/')))
+        elif path == '/api/admission-samples':
+            self._json(200, ADMISSION_SAMPLES)
+        elif path.startswith('/api/admission-sample/'):
+            name = path.removeprefix('/api/admission-sample/')
+            self._json(200, load_admission_sample(name))
         elif path.startswith('/api/archive/'):
             key = path.removeprefix('/api/archive/')
             self._bytes(200, encode(self.server.workbench.archive.get(key)), 'application/json',

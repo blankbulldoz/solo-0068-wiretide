@@ -64,6 +64,10 @@
     {
       "workflow_id": "verify",
       "command": "python3 -m wiretide.inspection verify"
+    },
+    {
+      "workflow_id": "admission",
+      "command": "python3 -m wiretide.inspection admission"
     }
   ]
 }

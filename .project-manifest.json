@@ -63,6 +63,20 @@
       ]
     },
     {
+      "id": "admission",
+      "responsibility": "有限首发偏移枚举、单流探针与联合准入验收、冲突和跨周期排队证据、三态判定",
+      "source_paths": [
+        "wiretide/admission/__init__.py",
+        "wiretide/admission/contract.py",
+        "wiretide/admission/evidence.py",
+        "wiretide/admission/service.py",
+        "wiretide/admission/__main__.py",
+        "examples/admission-coupled.json",
+        "examples/admission-blocked.json",
+        "examples/admission-coupled.result.json"
+      ]
+    },
+    {
       "id": "exchange",
       "responsibility": "规范编码、归档协议和文件发布",
       "source_paths": [
@@ -312,6 +326,27 @@
         "analysis"
       ],
       "verification": "python3 -m wiretide.inspection verify"
+    },
+    {
+      "id": "admission",
+      "name": "联合准入偏移选组",
+      "entry": "POST /api/admit（别名 /api/admission）",
+      "steps": [
+        "解析场景与各新流的有限首发偏移候选",
+        "回放基线并对每个单流候选做探针",
+        "枚举候选笛卡尔积并逐组完整回放",
+        "核对新流逐帧按时与已有流余量不退化",
+        "输出推荐偏移表、排除证据、冲突与截止在途处置"
+      ],
+      "success": "coupled 扩流样例推荐 grid-a=8|grid-c=12，9 组中 7 组通过、2 组单流可行联合冲突；blocked 样例 6 组全部排除并带丢弃证据；预算/范围越界报 undetermined",
+      "failure": "候选空间超预算或范围不足时明确报未判定，非法请求 400",
+      "module_ids": [
+        "admission",
+        "application",
+        "web",
+        "analysis"
+      ],
+      "verification": "python3 -m wiretide.inspection admission"
     }
   ],
   "complexity": {
@@ -325,7 +360,8 @@
       "期限与观察时限分离",
       "按帧身份对照独立回放",
       "摘要寻址原子发布",
-      "摘要及当前模型复算"
+      "摘要及当前模型复算",
+      "有限候选笛卡尔联合准入与单流/联合冲突诊断"
     ]
   }
 }

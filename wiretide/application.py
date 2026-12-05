@@ -1,4 +1,5 @@
 """Coordinate replay, engineer views, comparison and handoff operations."""
+from wiretide.admission.service import evaluate_admission
 from wiretide.analysis.comparison import compare_frames
 from wiretide.analysis.portview import gate_view, port_events, select_port
 from wiretide.analysis.report import report
@@ -33,6 +34,13 @@ class Workbench:
     def compare(self, request):
         shape(request, ('base', 'candidate'))
         return compare_frames(self.replay(request['base']), self.replay(request['candidate']))
+
+    def admit(self, request):
+        """Joint first-offset admission over finite candidate tables."""
+        return evaluate_admission(request)
+
+    # Alias for the REST operation name /api/admission.
+    admission = admit
 
     def seal(self, raw):
         return {'checksum': self.archive.put(seal(raw, self.replay(raw)))}

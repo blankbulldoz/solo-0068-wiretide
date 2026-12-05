@@ -1,0 +1,202 @@
+{
+  "title": "联合准入请求 · coupled 链路新增 grid-a/grid-c 周期流",
+  "scenario": {
+    "title": "错位门窗 · 双跳期限",
+    "horizon": 170,
+    "ports": [
+      {
+        "id": "inlet",
+        "source": "cell",
+        "target": "bridge",
+        "rate_mbps": 100,
+        "propagation": 2,
+        "queues": [
+          {
+            "class": 7,
+            "bytes": 800
+          },
+          {
+            "class": 4,
+            "bytes": 800
+          },
+          {
+            "class": 0,
+            "bytes": 800
+          }
+        ],
+        "gate": {
+          "phase": 0,
+          "slots": [
+            {
+              "duration": 18,
+              "open": [
+                7,
+                4
+              ],
+              "guard": 2
+            },
+            {
+              "duration": 22,
+              "open": [
+                4,
+                0
+              ],
+              "guard": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "outlet",
+        "source": "bridge",
+        "target": "drive",
+        "rate_mbps": 100,
+        "propagation": 4,
+        "queues": [
+          {
+            "class": 7,
+            "bytes": 800
+          },
+          {
+            "class": 4,
+            "bytes": 250
+          },
+          {
+            "class": 0,
+            "bytes": 180
+          }
+        ],
+        "gate": {
+          "phase": 8,
+          "slots": [
+            {
+              "duration": 12,
+              "open": [
+                7
+              ],
+              "guard": 1
+            },
+            {
+              "duration": 14,
+              "open": [
+                7,
+                4
+              ],
+              "guard": 2
+            },
+            {
+              "duration": 14,
+              "open": [
+                4,
+                0
+              ],
+              "guard": 1
+            }
+          ]
+        }
+      }
+    ],
+    "streams": [
+      {
+        "id": "clock",
+        "class": 7,
+        "bytes": 100,
+        "deadline": 28,
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "releases": {
+          "first": 0,
+          "period": 40,
+          "count": 4
+        }
+      },
+      {
+        "id": "telemetry",
+        "class": 4,
+        "bytes": 150,
+        "deadline": 36,
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "releases": [
+          3,
+          10,
+          48,
+          86,
+          117
+        ]
+      },
+      {
+        "id": "bulk",
+        "class": 0,
+        "bytes": 170,
+        "deadline": 48,
+        "path": [
+          "outlet"
+        ],
+        "releases": [
+          2,
+          3,
+          41,
+          81
+        ]
+      },
+      {
+        "id": "oversize",
+        "class": 0,
+        "bytes": 180,
+        "deadline": 34,
+        "path": [
+          "outlet"
+        ],
+        "releases": [
+          130
+        ]
+      }
+    ]
+  },
+  "admission": {
+    "streams": [
+      {
+        "id": "grid-a",
+        "class": 7,
+        "bytes": 32,
+        "deadline": 30,
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "period": 40,
+        "count": 4,
+        "candidates": [
+          2,
+          8,
+          13
+        ]
+      },
+      {
+        "id": "grid-c",
+        "class": 7,
+        "bytes": 48,
+        "deadline": 30,
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "period": 40,
+        "count": 4,
+        "candidates": [
+          4,
+          11,
+          12
+        ]
+      }
+    ],
+    "limits": {
+      "max_combinations": 256
+    }
+  }
+}

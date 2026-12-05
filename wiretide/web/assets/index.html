@@ -57,6 +57,31 @@
         </section>
       </section>
     </div>
+    <section class="surface admit-panel" aria-labelledby="admit-title">
+      <div class="panel-title admit-head">
+        <div>
+          <h2 id="admit-title">联合准入 · 有限首发偏移选组</h2>
+          <p>输入沿用同一份场景、固定路径与队列合同；枚举各新流给定候选偏移的笛卡尔组合，逐组完整回放：新流逐帧按时，已有流不新增丢弃/晚到且送达余量不变。</p>
+        </div>
+        <div class="detail-controls">
+          <label for="admit-samples">准入样例</label>
+          <select id="admit-samples" aria-label="联合准入样例"></select>
+          <button id="admit-run" type="button">联合准入验算</button>
+        </div>
+      </div>
+      <label class="sr-only" for="admit-input">联合准入请求 JSON</label>
+      <textarea id="admit-input" class="admit-editor" spellcheck="false" autocapitalize="off" placeholder="粘贴 {&quot;scenario&quot;: …, &quot;admission&quot;: {&quot;streams&quot;: […]}} 准入请求"></textarea>
+      <p id="admit-message" class="message" role="status" aria-live="polite">正在载入联合准入样例…</p>
+      <div id="admit-verdict"></div>
+      <div id="admit-recommend"></div>
+      <div class="table-wrap admit-table-wrap">
+        <table class="admit-table">
+          <thead><tr><th scope="col">#</th><th scope="col">偏移表（µs）</th><th scope="col">验收结论</th><th scope="col">新流最小余量</th><th scope="col">单流探针</th><th scope="col">联合冲突</th><th scope="col">关键出口证据</th></tr></thead>
+          <tbody id="admit-combos"></tbody>
+        </table>
+      </div>
+      <div id="admit-evidence" aria-live="polite"></div>
+    </section>
   </main>
 </body>
 </html>

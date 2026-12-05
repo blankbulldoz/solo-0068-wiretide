@@ -11,3 +11,39 @@ button,.file-control,select,input[type=number]{color:var(--text);border:1px soli
 .detail-controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.detail-controls label{font-size:12px;color:var(--mute)}.detail-controls input{width:72px}.inspection-output{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0;padding:10px;border-radius:6px;background:var(--deep);font:12px/1.6 var(--mono);color:#ccdce4}.frame-panel .panel-title{padding:14px 16px 0}.table-wrap{overflow:auto;max-height:365px}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;white-space:nowrap}th,td{padding:8px 16px;border-top:1px solid var(--stroke)}th{font-size:12px;color:var(--mute);background:var(--deep);position:sticky;top:0}td:not(:nth-child(2)){font-family:var(--mono)}tbody tr:hover{background:#202d37}.state-on-time{color:var(--mint)}.state-late{color:var(--amber)}.state-dropped{color:var(--danger)}.state-pending,.state-pending-expired{color:var(--mute)}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.editor{position:static}.editor textarea{height:210px}main{padding:24px 16px}.topbar{padding:0 16px}}
 @media(max-width:480px){.intro{align-items:flex-start;flex-direction:column}.totals{grid-template-columns:repeat(3,minmax(0,1fr))}.workspace-label{font-size:11px;padding-left:13px}.topbar{gap:13px}th,td{padding:8px 10px}}
+.admit-panel{margin-top:18px;padding:16px}
+.admit-head{align-items:flex-start;gap:14px;flex-wrap:wrap}
+.admit-head h2{font-size:17px;font-weight:700}
+.admit-head p{margin-top:5px;max-width:880px;line-height:1.55}
+.admit-editor{width:100%;resize:vertical;min-height:150px;height:210px;background:var(--deep);color:#b5d4e2;font:12px/1.65 var(--mono);padding:12px;border:1px solid var(--stroke);border-radius:7px;tab-size:2;display:block;margin-top:4px}
+#admit-run{background:var(--mint);color:#102c26;border-color:var(--mint);font-weight:700;min-height:38px;padding:0 16px;white-space:nowrap}
+#admit-run:hover{background:#b0fadd}
+.verdict-banner{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px solid var(--stroke);border-radius:9px;padding:12px 14px;margin:10px 0 4px;background:var(--deep)}
+.verdict-banner .verdict-tag{font:760 18px var(--mono);padding:5px 12px;border-radius:7px;white-space:nowrap}
+.verdict-admitted .verdict-tag{color:#102c26;background:var(--mint)}
+.verdict-infeasible .verdict-tag{color:#2c1414;background:var(--danger)}
+.verdict-undetermined .verdict-tag{color:#1d2730;background:var(--mute)}
+.verdict-banner .verdict-meta{color:var(--mute);font-size:12.5px;line-height:1.7}
+.verdict-banner .verdict-meta b{color:var(--text);font-family:var(--mono)}
+.recommend-card{border:1px solid #35564a;background:#15241f;border-radius:9px;padding:12px 14px;margin:10px 0}
+.recommend-card h3{font-size:14px;color:var(--mint);margin-bottom:8px}
+.offset-chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.offset-chip{font:600 13px var(--mono);background:var(--deep);border:1px solid #35564a;border-radius:6px;padding:5px 10px;color:var(--mint)}
+.recommend-actions{display:flex;gap:8px;flex-wrap:wrap}
+.recommend-actions button{min-height:32px;padding:6px 12px}
+.admit-table-wrap{max-height:430px;margin-top:10px}
+.admit-table td,.admit-table th{padding:7px 12px;font-size:12.5px}
+.admit-table tbody tr{cursor:pointer}
+.admit-table tbody tr.selected{background:#22352f;box-shadow:inset 3px 0 0 var(--mint)}
+.decision-pass{color:var(--mint);font-weight:700}
+.decision-fail{color:var(--danger);font-weight:700}
+.decision-inconclusive{color:var(--mute);font-weight:700}
+.conflict-flag{color:var(--amber);font-weight:700}
+.solo-ok{color:var(--mint)}
+.solo-no{color:var(--danger)}
+.evidence-block{margin-top:12px;border-top:1px solid var(--stroke);padding-top:10px}
+.evidence-block h3{font-size:14px;margin-bottom:6px}
+.evidence-block .evidence-note{color:var(--mute);font-size:12px;margin:4px 0}
+.cutoff-list{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.cutoff-item{font:11.5px var(--mono);border:1px solid var(--stroke);border-radius:5px;padding:3px 8px;color:var(--amber);background:var(--deep)}
+@media(max-width:800px){.admit-head .detail-controls{width:100%}.admit-head select{flex:1;min-width:140px}}
