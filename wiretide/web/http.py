@@ -13,7 +13,7 @@ from wiretide.exchange.codec import decode, encode
 ASSETS = Path(__file__).resolve().parent / 'assets'
 FILES = {'/': ('index.html', 'text/html'), '/desk.css': ('desk.css', 'text/css'),
          '/desk.js': ('desk.js', 'text/javascript')}
-POST = {'replay', 'trace', 'ports', 'gate', 'compare', 'seal', 'verify'}
+POST = {'replay', 'trace', 'ports', 'gate', 'compare', 'contention', 'seal', 'verify'}
 
 
 class Server(ThreadingHTTPServer):

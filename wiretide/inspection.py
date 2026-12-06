@@ -36,7 +36,9 @@ def workspace(call):
     markup = call('/', text=True)
     assert '出口门控回放' in markup and '场景输入' in markup
     assert 'renderTimeline' in call('/desk.js', text=True) and '.layout' in call('/desk.css', text=True)
-    assert set(call('/api/samples')) == {'coupled', 'forked', 'boundary'}
+    assert set(call('/api/samples')) == {
+        'coupled', 'forked', 'boundary', 'rival-base', 'rival-candidate',
+        'twin-base', 'twin-candidate-full', 'twin-base-cut', 'twin-candidate-cut'}
     call('/api/sample/unknown', expected=404)
 
 
@@ -113,6 +115,50 @@ def compare(call):
     assert call('/api/compare', {'base': raw, 'candidate': raw})['changed'] == 0
 
 
+def contention_attribution(call):
+    # Single upstream propagation change flips the trunk arbitration order.
+    base = call('/api/sample/rival-base')
+    candidate = call('/api/sample/rival-candidate')
+    compare = call('/api/compare', {'base': base, 'candidate': candidate})
+    assert compare['changed_frames'] == ['east-io:1', 'west-io:1']
+    winner = call('/api/contention', {'base': base, 'candidate': candidate, 'frame': 'west-io:1'})
+    assert winner['classification'] == 'contention' and winner['resolved'] is True
+    unique = [row for row in winner['candidates'] if row['viable']]
+    assert len(unique) == 1 and unique[0]['rival'] == 'east-io:1'
+    lineage = unique[0]['propagation_lineage'][0]
+    assert lineage['upstream_port'] == 'east' and lineage['enqueue_observed'] is True
+    loser = call('/api/contention', {'base': base, 'candidate': candidate, 'frame': 'east-io:1'})
+    assert loser['classification'] == 'propagation-only' and loser['resolved'] is True
+
+    # Concurrent group, full horizon: the observed arbitration order resolves uniquely.
+    full_base = call('/api/sample/twin-base')
+    full_candidate = call('/api/sample/twin-candidate-full')
+    full = call('/api/contention',
+                {'base': full_base, 'candidate': full_candidate, 'frame': 'probe:1'})
+    assert full['classification'] == 'contention' and full['resolved'] is True
+    assert len([row for row in full['candidates'] if row['viable']]) == 1
+    assert full['watch_beyond_horizon'] == []
+
+    # Concurrent group, horizon cut: two explanations survive and the segment to
+    # continue watching is named; the deadline result stays visible.
+    cut_base = call('/api/sample/twin-base-cut')
+    cut_candidate = call('/api/sample/twin-candidate-cut')
+    cut = call('/api/contention',
+               {'base': cut_base, 'candidate': cut_candidate, 'frame': 'probe:1'})
+    assert cut['classification'] == 'contention' and cut['resolved'] is False
+    viable = sorted(row['rival'] for row in cut['candidates'] if row['viable'])
+    assert viable == ['north-io:1', 'south-io:1']
+    assert cut['watch_beyond_horizon'] and all(
+        row['frame'] in viable for row in cut['watch_beyond_horizon'])
+    probe = next(row for row in call('/api/replay', cut_candidate)['frames']
+                 if row['id'] == 'probe:1')
+    assert probe['status'] == 'pending-expired' and probe['slack'] is None
+    assert call('/api/contention', {'base': base, 'candidate': base, 'frame': 'east-io:1'})[
+        'classification'] == 'unchanged'
+    call('/api/contention', {'base': base, 'candidate': candidate, 'frame': 'ghost:9'},
+         expected=400)
+
+
 def seal(call):
     raw = sample(call)
     assert call('/api/seal', raw) == call('/api/seal', raw)
@@ -140,7 +186,8 @@ def verify(call):
 
 
 OPERATIONS = {operation.__name__: operation for operation in
-              (workspace, intake, replay, contention, boundary, gate, trace, occupancy, compare, seal, download, verify)}
+              (workspace, intake, replay, contention, boundary, gate, trace, occupancy,
+               compare, contention_attribution, seal, download, verify)}
 
 
 def main():

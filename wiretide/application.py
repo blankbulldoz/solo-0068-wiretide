@@ -1,5 +1,6 @@
 """Coordinate replay, engineer views, comparison and handoff operations."""
 from wiretide.analysis.comparison import compare_frames
+from wiretide.analysis.contention import attribute_contention, changed_frames
 from wiretide.analysis.portview import gate_view, port_events, select_port
 from wiretide.analysis.report import report
 from wiretide.analysis.trace import frame_trace
@@ -32,7 +33,18 @@ class Workbench:
 
     def compare(self, request):
         shape(request, ('base', 'candidate'))
-        return compare_frames(self.replay(request['base']), self.replay(request['candidate']))
+        base_result = self.replay(request['base'])
+        candidate_result = self.replay(request['candidate'])
+        summary = compare_frames(base_result, candidate_result)
+        summary['changed_frames'] = changed_frames(base_result, candidate_result)
+        return summary
+
+    def contention(self, request):
+        shape(request, ('base', 'candidate', 'frame'))
+        base_result = self.replay(request['base'])
+        candidate_result = self.replay(request['candidate'])
+        return attribute_contention(base_result, candidate_result, request['frame'],
+                                    request['base'], request['candidate'])
 
     def seal(self, raw):
         return {'checksum': self.archive.put(seal(raw, self.replay(raw)))}

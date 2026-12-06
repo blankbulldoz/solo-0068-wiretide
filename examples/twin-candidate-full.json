@@ -1,0 +1,128 @@
+{
+  "title": "双因竞争 · 复测一全证据（两支传播均变）",
+  "horizon": 130,
+  "ports": [
+    {
+      "id": "north",
+      "source": "a",
+      "target": "join",
+      "rate_mbps": 100,
+      "propagation": 4,
+      "queues": [
+        {
+          "class": 4,
+          "bytes": 4000
+        }
+      ],
+      "gate": {
+        "phase": 0,
+        "slots": [
+          {
+            "duration": 100,
+            "open": [
+              4
+            ],
+            "guard": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "south",
+      "source": "b",
+      "target": "join",
+      "rate_mbps": 100,
+      "propagation": 5,
+      "queues": [
+        {
+          "class": 4,
+          "bytes": 4000
+        }
+      ],
+      "gate": {
+        "phase": 0,
+        "slots": [
+          {
+            "duration": 100,
+            "open": [
+              4
+            ],
+            "guard": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "trunk",
+      "source": "join",
+      "target": "panel",
+      "rate_mbps": 100,
+      "propagation": 0,
+      "queues": [
+        {
+          "class": 4,
+          "bytes": 4000
+        }
+      ],
+      "gate": {
+        "phase": 0,
+        "slots": [
+          {
+            "duration": 30,
+            "open": [
+              4
+            ],
+            "guard": 3
+          },
+          {
+            "duration": 30,
+            "open": [],
+            "guard": 0
+          }
+        ]
+      }
+    }
+  ],
+  "streams": [
+    {
+      "id": "north-io",
+      "class": 4,
+      "bytes": 100,
+      "deadline": 200,
+      "path": [
+        "north",
+        "trunk"
+      ],
+      "releases": [
+        0,
+        64
+      ]
+    },
+    {
+      "id": "south-io",
+      "class": 4,
+      "bytes": 100,
+      "deadline": 200,
+      "path": [
+        "south",
+        "trunk"
+      ],
+      "releases": [
+        0,
+        64
+      ]
+    },
+    {
+      "id": "probe",
+      "class": 4,
+      "bytes": 100,
+      "deadline": 24,
+      "path": [
+        "trunk"
+      ],
+      "releases": [
+        14
+      ]
+    }
+  ]
+}

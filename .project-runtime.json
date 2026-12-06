@@ -54,6 +54,10 @@
       "command": "python3 -m wiretide.inspection compare"
     },
     {
+      "workflow_id": "contention-attribution",
+      "command": "python3 -m wiretide.inspection contention_attribution"
+    },
+    {
       "workflow_id": "seal",
       "command": "python3 -m wiretide.inspection seal"
     },
