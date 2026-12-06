@@ -1,0 +1,181 @@
+{
+  "title": "连续开门口径 · 新版",
+  "horizon": 480,
+  "ports": [
+    {
+      "id": "gateway",
+      "source": "sender",
+      "target": "meter",
+      "rate_mbps": 100,
+      "propagation": 0,
+      "queues": [
+        {
+          "class": 3,
+          "bytes": 64000
+        },
+        {
+          "class": 5,
+          "bytes": 64000
+        },
+        {
+          "class": 7,
+          "bytes": 64000
+        }
+      ],
+      "gate": {
+        "phase": 0,
+        "slots": [
+          {
+            "duration": 10,
+            "open": [
+              3,
+              5
+            ],
+            "guard": 0
+          },
+          {
+            "duration": 10,
+            "open": [
+              3,
+              5
+            ],
+            "guard": 2
+          },
+          {
+            "duration": 10,
+            "open": [
+              3
+            ],
+            "guard": 0
+          },
+          {
+            "duration": 10,
+            "open": [
+              3
+            ],
+            "guard": 0
+          },
+          {
+            "duration": 10,
+            "open": [
+              3
+            ],
+            "guard": 0
+          },
+          {
+            "duration": 10,
+            "open": [
+              3
+            ],
+            "guard": 0
+          },
+          {
+            "duration": 10,
+            "open": [
+              3,
+              7
+            ],
+            "guard": 1
+          },
+          {
+            "duration": 10,
+            "open": [
+              3
+            ],
+            "guard": 0
+          },
+          {
+            "duration": 10,
+            "open": [
+              3
+            ],
+            "guard": 0
+          },
+          {
+            "duration": 10,
+            "open": [
+              3
+            ],
+            "guard": 0
+          },
+          {
+            "duration": 10,
+            "open": [
+              3,
+              5
+            ],
+            "guard": 0
+          },
+          {
+            "duration": 10,
+            "open": [
+              3,
+              5
+            ],
+            "guard": 0
+          }
+        ],
+        "continuous": [
+          3,
+          5
+        ]
+      }
+    }
+  ],
+  "streams": [
+    {
+      "id": "seam-cross",
+      "class": 5,
+      "bytes": 150,
+      "deadline": 200,
+      "path": [
+        "gateway"
+      ],
+      "releases": [
+        110,
+        126,
+        127
+      ]
+    },
+    {
+      "id": "always-flow",
+      "class": 3,
+      "bytes": 150,
+      "deadline": 200,
+      "path": [
+        "gateway"
+      ],
+      "releases": [
+        50,
+        119,
+        139
+      ]
+    },
+    {
+      "id": "pulse-fit",
+      "class": 7,
+      "bytes": 100,
+      "deadline": 200,
+      "path": [
+        "gateway"
+      ],
+      "releases": [
+        60,
+        61,
+        62
+      ]
+    },
+    {
+      "id": "pulse-oversize",
+      "class": 7,
+      "bytes": 150,
+      "deadline": 200,
+      "path": [
+        "gateway"
+      ],
+      "releases": [
+        60
+      ]
+    }
+  ]
+}

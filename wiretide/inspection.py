@@ -36,7 +36,7 @@ def workspace(call):
     markup = call('/', text=True)
     assert '出口门控回放' in markup and '场景输入' in markup
     assert 'renderTimeline' in call('/desk.js', text=True) and '.layout' in call('/desk.css', text=True)
-    assert set(call('/api/samples')) == {'coupled', 'forked', 'boundary'}
+    assert set(call('/api/samples')) == {'coupled', 'forked', 'boundary', 'continuous'}
     call('/api/sample/unknown', expected=404)
 
 
@@ -81,6 +81,28 @@ def gate(call):
     assert call('/api/gate', query)['window']['slot'] == 0
     query['time'] = -1
     call('/api/gate', query, expected=400)
+
+
+def continuous(call):
+    raw = sample(call, 'continuous')
+    seam = {'scenario': raw, 'port': 'gateway', 'time': 10, 'class': 5, 'duration': 8}
+    exact = call('/api/gate', seam)
+    assert exact['mode'] == 'continuous' and exact['physical_open'] is True
+    assert exact['span']['usable_until'] == 18 and exact['span']['guard_band'] == 2
+    assert exact['eligibility']['reason'] in ('eligible', 'span-cross')
+    over = call('/api/gate', {**seam, 'time': 11})
+    assert over['eligibility']['reason'] == 'span-guard' and over['eligibility']['earliest'] == 100
+    always = call('/api/gate', {'scenario': raw, 'port': 'gateway', 'time': 73,
+                                'class': 3, 'duration': 40})
+    assert always['span']['mode'] == 'always-open' and always['span']['usable_until'] is None
+    assert always['eligibility']['reason'] == 'always-open' and always['eligibility']['earliest'] == 73
+    pulse = call('/api/gate', {'scenario': raw, 'port': 'gateway', 'time': 60,
+                               'class': 7, 'duration': 12})
+    assert pulse['mode'] == 'single' and pulse['eligibility']['reason'] == 'no-fitting-window'
+    data = call('/api/replay', raw)
+    send = next(e for e in data['events'] if e['kind'] == 'send' and e['frame'] == 'seam-cross:1')
+    assert (send['at'], send['end']) == (110, 122) and send['gate_mode'] == 'continuous'
+    assert send['gate_span']['start'] == 100 and send['gate_span']['end'] == 140
 
 
 def trace(call):
@@ -140,7 +162,8 @@ def verify(call):
 
 
 OPERATIONS = {operation.__name__: operation for operation in
-              (workspace, intake, replay, contention, boundary, gate, trace, occupancy, compare, seal, download, verify)}
+              (workspace, intake, replay, contention, boundary, gate, continuous,
+               trace, occupancy, compare, seal, download, verify)}
 
 
 def main():

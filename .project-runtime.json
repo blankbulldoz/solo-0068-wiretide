@@ -42,6 +42,10 @@
       "command": "python3 -m wiretide.inspection gate"
     },
     {
+      "workflow_id": "continuous",
+      "command": "python3 -m wiretide.inspection continuous"
+    },
+    {
       "workflow_id": "trace",
       "command": "python3 -m wiretide.inspection trace"
     },

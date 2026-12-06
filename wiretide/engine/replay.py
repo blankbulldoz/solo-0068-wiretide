@@ -3,7 +3,7 @@ from wiretide.gates.eligibility import eligibility
 
 from .agenda import Agenda
 from .egress import Egress
-from .journal import Journal, window_data
+from .journal import Journal, span_data, window_data
 
 
 class Replay:
@@ -30,7 +30,8 @@ class Replay:
         gate = eligibility(egress.clock, stamp, frame.stream.traffic_class, port.duration(frame.stream.octets))
         self.journal.record('enqueue', stamp, frame, hop, queued_bytes=queue.used,
                             prior_bytes=before, line_free_at=max(stamp, egress.free_at),
-                            gate_reason=gate.reason, gate_earliest=gate.earliest)
+                            gate_reason=gate.reason, gate_earliest=gate.earliest,
+                            gate_mode=gate.mode, gate_span=span_data(gate.span))
         return port.id
 
     def _start_eligible(self, port, stamp):
@@ -39,12 +40,13 @@ class Replay:
         if choice is None:
             self.agenda.wake(port, next_time)
             return
-        queue, duration, window = choice
+        queue, duration, permit = choice
         frame, hop = queue.begin()
         egress.free_at = stamp + duration
         arrival = egress.free_at + egress.port.propagation
         self.journal.record('send', stamp, frame, hop, end=egress.free_at, arrival=arrival,
-                            window=window_data(window), queued_bytes=queue.used)
+                            window=window_data(permit.window), gate_mode=permit.mode,
+                            gate_span=span_data(permit.span), queued_bytes=queue.used)
         self.agenda.arrive(arrival, frame, hop + 1)
         self.agenda.wake(port, egress.free_at)
 

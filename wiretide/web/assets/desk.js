@@ -4,7 +4,12 @@ const states = new Map([
   ['pending-expired', '未完成 · 已到期限'], ['pending', '未完成 · 尚有余量'],
 ]);
 const eventNames = {enqueue: '入队', send: '发送', drop: '丢弃', delivered: '送达'};
-const gateNames = {eligible: '当前允许', guard: '余窗不足', closed: '当前关门', 'no-fitting-window': '全周期无可用条目'};
+const gateNames = {
+  eligible: '当前允许', guard: '余窗不足', closed: '当前关门',
+  'no-fitting-window': '全周期无可用条目',
+  'span-cross': '跨界连续可发', 'span-guard': '保护带前关窗需等待',
+  'always-open': '整轮常开无关门边界',
+};
 let baseline;
 let current;
 let replay;
@@ -214,11 +219,33 @@ byId('ports').addEventListener('click', () => action(async () => {
 }));
 byId('gate').addEventListener('click', () => action(async () => {
   const time = byId('at').valueAsNumber;
-  const data = await request('gate', {scenario: runningScenario(), port: byId('port').value, time});
+  const classValue = byId('gate-class').value;
+  const durationValue = byId('gate-duration').value;
+  const request = {scenario: runningScenario(), port: byId('port').value, time};
+  if (classValue !== '') request.class = Number(classValue);
+  if (durationValue !== '') request.duration = Number(durationValue);
+  const data = await request('gate', request);
   const win = data.window;
-  output([`${data.port}  周期 ${data.period} µs，相位 ${data.phase} µs，速率 ${data.rate_mbps} Mb/s`,
-    `${time} µs 属于周期 ${win.cycle} / 条目 ${win.slot}，区间 [${win.start}, ${win.end})`,
-    `开放类别 ${win.open.join('、') || '全部关闭'}，传输最迟于 ${win.usable_until} µs 完成`]);
+  const lines = [
+    `${data.port}  周期 ${data.period} µs，相位 ${data.phase} µs，速率 ${data.rate_mbps} Mb/s`,
+    `物理条目 周期 ${win.cycle} / 条目 ${win.slot}，半开区间 [${win.start}, ${win.end})`,
+    `物理开放类别 ${win.open.join('、') || '全部关闭'}，单条目最迟完成 ${win.usable_until} µs`,
+  ];
+  if (data.continuous_classes.length) {
+    lines.push(`连续开门口径类别：${data.continuous_classes.join('、')}（其余类别仍按单条目判断）`);
+  }
+  if (data.span) {
+    const span = data.span;
+    const until = span.usable_until ?? '无关门边界';
+    lines.push(`类别 ${data.class}（${data.mode === 'continuous' ? '连续口径' : '单条口径'}）物理此刻${data.physical_open ? '开门' : '关门'}`);
+    lines.push(`本类实际可发区间 ${span.label} [${span.start}, ${span.end})，可发至 ${until} µs，保护带 ${span.guard_band} µs（挂于条目 ${span.guard_slot.cycle}/${span.guard_slot.slot}）`);
+    lines.push(`合并物理条目：${span.physical_slots.map((item) => `${item.cycle}/${item.slot}`).join(' → ')}`);
+  }
+  if (data.eligibility) {
+    const item = data.eligibility;
+    lines.push(`资格判断：${gateNames[item.reason] ?? item.reason}，最早可发 ${item.earliest ?? '—'} µs（${item.mode === 'continuous' ? '连续口径' : '单条口径'}）`);
+  }
+  output(lines);
   status('门窗已展开。');
 }));
 window.addEventListener('resize', renderTimeline);

@@ -17,7 +17,14 @@ python3 -m wiretide --port 8768
 
 ## 输入与接口
 
-场景包含 `title`、`horizon`、`ports`、`streams`。每个出口声明源节点、目标节点、速率、传播时间、队列字节容量及门表。门表由 `phase` 与 `slots` 组成。开放类别采用 0–7，较大的类别优先。同类按入队顺序处理。同刻入队按流标识、帧序号排序。流声明固定路径、线上字节数、相对期限及释放时间数组，或由 `first`、`period`、`count` 构成的周期计划。时间单位为 µs。回放范围不超过 2,000,000 µs，展开最多 320 帧，并受总工作量预算约束。
+场景包含 `title`、`horizon`、`ports`、`streams`。每个出口声明源节点、目标节点、速率、传播时间、队列字节容量及门表。门表由 `phase` 与 `slots` 组成，并可用可选的 `continuous` 列表声明走“连续开门”口径的类别。开放类别采用 0–7，较大的类别优先。同类按入队顺序处理。同刻入队按流标识、帧序号排序。流声明固定路径、线上字节数、相对期限及释放时间数组，或由 `first`、`period`、`count` 构成的周期计划。时间单位为 µs。回放范围不超过 2,000,000 µs，展开最多 320 帧，并受总工作量预算约束。
+
+### 单条目与连续开门两种口径
+
+- 缺省（旧场景）仍是**单条目口径**：当前条目必须完整容纳整帧，即使下一条目也开着同一类别，行为与历史完全一致。
+- 列入门表 `continuous` 的类别改用**连续开门口径**：同类连续开着的相邻物理条目合并为一个实际可发区间，发送可跨条目、跨周期接缝（周期末尾接到下一周期）。保护带只挂在该类真正关门前的最后一个开放条目上，内部条目的保护带不截断连续发送。
+- 某类在全部 12 个条目都开着时为整轮常开：本轮与下一轮都不存在关门边界，区间标记为 `always-open`、无 `usable_until`，任意时刻都可起帧。
+- `/api/gate` 可带可选 `class` 与 `duration`，同时返回**物理条目**（半开区间、单条目 `usable_until`）与该类的**实际可发区间**（合并条目、保护带位置、资格原因）。资格原因区分 `eligible`、`span-cross`（跨界可发）、`span-guard`（保护带前需等待）、`always-open`、`closed`、`no-fitting-window`。恰好发至保护带起点成立，再多占 1 µs 即判等待下一开放段。
 
 | 接口 | 请求及结果 |
 | --- | --- |
@@ -42,4 +49,19 @@ curl -sS -H 'Content-Type: application/json' --data-binary @examples/coupled.jso
 ```bash
 python3 -m wiretide.inspection contention
 python3 -m wiretide.inspection verify
+python3 -m wiretide.inspection continuous
 ```
+
+## 连续开门工具（`tools/`）
+
+门表生成与双版本核对脚本只依赖标准库，均以隔离模式 `python3 -I` 运行：
+
+| 脚本 | 作用 |
+| --- | --- |
+| `gate_generator.py` | 生成 8 类、每周期 12 条目的门表：类别 3 整轮常开、类别 5 仅在周期接缝处连续（每轮内部仍关门）、类别 7 单条目对照 |
+| `version_builder.py` | 从同一物理门表派生封存旧版（去掉 `continuous`，单条目口径）与新版（连续口径） |
+| `adaptation_benchmark.py` | 两版各跑 5000 个帧适配查询并核对 1 秒预算、保护带起点与多占 1 µs、切换首条读数 |
+| `invariant_check.py` | 断言接缝跨界、保护带归属、常开跨两轮无关门边界、负时刻等不变量 |
+| `http_crosstalk_check.py` | 经真实 HTTP 服务交替查询两版，验证各自重现、无串版，并复算封存旧版 |
+| `replay_check.py` | 两版端到端回放并封存旧版交接件到 `tools/archive/` |
+| `preview_watch.py` | 每秒监视门表相关文件，编辑后重建两版并在 1 秒内返回 5000 查询预览（`--once` 单跑） |

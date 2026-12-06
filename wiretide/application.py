@@ -1,6 +1,6 @@
 """Coordinate replay, engineer views, comparison and handoff operations."""
 from wiretide.analysis.comparison import compare_frames
-from wiretide.analysis.portview import gate_view, port_events, select_port
+from wiretide.analysis.portview import gate_request, port_events, select_port
 from wiretide.analysis.report import report
 from wiretide.analysis.trace import frame_trace
 from wiretide.contracts import shape
@@ -27,8 +27,7 @@ class Workbench:
         return port_events(report(scenario), port.id)
 
     def gate(self, request):
-        shape(request, ('scenario', 'port', 'time'))
-        return gate_view(parse_scenario(request['scenario']), request['port'], request['time'])
+        return gate_request(parse_scenario(request['scenario']), request)
 
     def compare(self, request):
         shape(request, ('base', 'candidate'))

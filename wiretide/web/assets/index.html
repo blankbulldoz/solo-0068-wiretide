@@ -47,6 +47,8 @@
             <label for="port">出口 <select id="port"></select></label>
             <button id="ports" type="button">占用明细</button>
             <label for="at">时刻 <input id="at" type="number" min="0" value="0"></label>
+            <label for="gate-class">类别(可选) <input id="gate-class" type="number" min="0" max="7" placeholder="0–7"></label>
+            <label for="gate-duration">帧耗时(可选) <input id="gate-duration" type="number" min="1" placeholder="µs"></label>
             <button id="gate" type="button">门窗</button>
           </div>
           <div id="inspection" aria-live="polite"></div>

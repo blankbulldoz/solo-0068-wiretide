@@ -1,0 +1,511 @@
+{
+  "version": "wiretide-replay-1",
+  "scenario": {
+    "title": "单条目口径 · 封存旧版",
+    "horizon": 480,
+    "ports": [
+      {
+        "id": "gateway",
+        "source": "sender",
+        "target": "meter",
+        "rate_mbps": 100,
+        "propagation": 0,
+        "queues": [
+          {
+            "class": 3,
+            "bytes": 64000
+          },
+          {
+            "class": 5,
+            "bytes": 64000
+          },
+          {
+            "class": 7,
+            "bytes": 64000
+          }
+        ],
+        "gate": {
+          "phase": 0,
+          "slots": [
+            {
+              "duration": 10,
+              "open": [
+                3,
+                5
+              ],
+              "guard": 0
+            },
+            {
+              "duration": 10,
+              "open": [
+                3,
+                5
+              ],
+              "guard": 2
+            },
+            {
+              "duration": 10,
+              "open": [
+                3
+              ],
+              "guard": 0
+            },
+            {
+              "duration": 10,
+              "open": [
+                3
+              ],
+              "guard": 0
+            },
+            {
+              "duration": 10,
+              "open": [
+                3
+              ],
+              "guard": 0
+            },
+            {
+              "duration": 10,
+              "open": [
+                3
+              ],
+              "guard": 0
+            },
+            {
+              "duration": 10,
+              "open": [
+                3,
+                7
+              ],
+              "guard": 1
+            },
+            {
+              "duration": 10,
+              "open": [
+                3
+              ],
+              "guard": 0
+            },
+            {
+              "duration": 10,
+              "open": [
+                3
+              ],
+              "guard": 0
+            },
+            {
+              "duration": 10,
+              "open": [
+                3
+              ],
+              "guard": 0
+            },
+            {
+              "duration": 10,
+              "open": [
+                3,
+                5
+              ],
+              "guard": 0
+            },
+            {
+              "duration": 10,
+              "open": [
+                3,
+                5
+              ],
+              "guard": 0
+            }
+          ]
+        }
+      }
+    ],
+    "streams": [
+      {
+        "id": "seam-cross",
+        "class": 5,
+        "bytes": 150,
+        "deadline": 200,
+        "path": [
+          "gateway"
+        ],
+        "releases": [
+          110,
+          126,
+          127
+        ]
+      },
+      {
+        "id": "always-flow",
+        "class": 3,
+        "bytes": 150,
+        "deadline": 200,
+        "path": [
+          "gateway"
+        ],
+        "releases": [
+          50,
+          119,
+          139
+        ]
+      },
+      {
+        "id": "pulse-fit",
+        "class": 7,
+        "bytes": 100,
+        "deadline": 200,
+        "path": [
+          "gateway"
+        ],
+        "releases": [
+          60,
+          61,
+          62
+        ]
+      },
+      {
+        "id": "pulse-oversize",
+        "class": 7,
+        "bytes": 150,
+        "deadline": 200,
+        "path": [
+          "gateway"
+        ],
+        "releases": [
+          60
+        ]
+      }
+    ]
+  },
+  "result": {
+    "title": "单条目口径 · 封存旧版",
+    "horizon": 480,
+    "ports": [
+      {
+        "port": "gateway",
+        "source": "sender",
+        "target": "meter",
+        "cycle": 120,
+        "phase": 0,
+        "rate_mbps": 100,
+        "propagation": 0,
+        "queue_bytes": {
+          "3": 64000,
+          "5": 64000,
+          "7": 64000
+        }
+      }
+    ],
+    "frames": [
+      {
+        "id": "always-flow:1",
+        "release": 50,
+        "deadline": 250,
+        "arrival": null,
+        "slack": null,
+        "status": "pending-expired",
+        "class": 3,
+        "path": [
+          "gateway"
+        ]
+      },
+      {
+        "id": "always-flow:2",
+        "release": 119,
+        "deadline": 319,
+        "arrival": null,
+        "slack": null,
+        "status": "pending-expired",
+        "class": 3,
+        "path": [
+          "gateway"
+        ]
+      },
+      {
+        "id": "always-flow:3",
+        "release": 139,
+        "deadline": 339,
+        "arrival": null,
+        "slack": null,
+        "status": "pending-expired",
+        "class": 3,
+        "path": [
+          "gateway"
+        ]
+      },
+      {
+        "id": "pulse-fit:1",
+        "release": 60,
+        "deadline": 260,
+        "arrival": 68,
+        "slack": 192,
+        "status": "on-time",
+        "class": 7,
+        "path": [
+          "gateway"
+        ]
+      },
+      {
+        "id": "pulse-fit:2",
+        "release": 61,
+        "deadline": 261,
+        "arrival": null,
+        "slack": null,
+        "status": "pending-expired",
+        "class": 7,
+        "path": [
+          "gateway"
+        ]
+      },
+      {
+        "id": "pulse-fit:3",
+        "release": 62,
+        "deadline": 262,
+        "arrival": null,
+        "slack": null,
+        "status": "pending-expired",
+        "class": 7,
+        "path": [
+          "gateway"
+        ]
+      },
+      {
+        "id": "pulse-oversize:1",
+        "release": 60,
+        "deadline": 260,
+        "arrival": null,
+        "slack": null,
+        "status": "pending-expired",
+        "class": 7,
+        "path": [
+          "gateway"
+        ]
+      },
+      {
+        "id": "seam-cross:1",
+        "release": 110,
+        "deadline": 310,
+        "arrival": null,
+        "slack": null,
+        "status": "pending-expired",
+        "class": 5,
+        "path": [
+          "gateway"
+        ]
+      },
+      {
+        "id": "seam-cross:2",
+        "release": 126,
+        "deadline": 326,
+        "arrival": null,
+        "slack": null,
+        "status": "pending-expired",
+        "class": 5,
+        "path": [
+          "gateway"
+        ]
+      },
+      {
+        "id": "seam-cross:3",
+        "release": 127,
+        "deadline": 327,
+        "arrival": null,
+        "slack": null,
+        "status": "pending-expired",
+        "class": 5,
+        "path": [
+          "gateway"
+        ]
+      }
+    ],
+    "events": [
+      {
+        "kind": "enqueue",
+        "at": 50,
+        "frame": "always-flow:1",
+        "hop": 1,
+        "port": "gateway",
+        "class": 3,
+        "queued_bytes": 150,
+        "prior_bytes": 0,
+        "line_free_at": 50,
+        "gate_reason": "no-fitting-window",
+        "gate_earliest": null,
+        "gate_mode": "single",
+        "gate_span": null
+      },
+      {
+        "kind": "enqueue",
+        "at": 60,
+        "frame": "pulse-fit:1",
+        "hop": 1,
+        "port": "gateway",
+        "class": 7,
+        "queued_bytes": 100,
+        "prior_bytes": 0,
+        "line_free_at": 60,
+        "gate_reason": "eligible",
+        "gate_earliest": 60,
+        "gate_mode": "single",
+        "gate_span": null
+      },
+      {
+        "kind": "enqueue",
+        "at": 60,
+        "frame": "pulse-oversize:1",
+        "hop": 1,
+        "port": "gateway",
+        "class": 7,
+        "queued_bytes": 250,
+        "prior_bytes": 100,
+        "line_free_at": 60,
+        "gate_reason": "no-fitting-window",
+        "gate_earliest": null,
+        "gate_mode": "single",
+        "gate_span": null
+      },
+      {
+        "kind": "send",
+        "at": 60,
+        "frame": "pulse-fit:1",
+        "hop": 1,
+        "port": "gateway",
+        "class": 7,
+        "end": 68,
+        "arrival": 68,
+        "window": {
+          "cycle": 0,
+          "slot": 6,
+          "start": 60,
+          "end": 70,
+          "usable_until": 69,
+          "open": [
+            3,
+            7
+          ]
+        },
+        "gate_mode": "single",
+        "gate_span": null,
+        "queued_bytes": 150
+      },
+      {
+        "kind": "enqueue",
+        "at": 61,
+        "frame": "pulse-fit:2",
+        "hop": 1,
+        "port": "gateway",
+        "class": 7,
+        "queued_bytes": 250,
+        "prior_bytes": 150,
+        "line_free_at": 68,
+        "gate_reason": "eligible",
+        "gate_earliest": 61,
+        "gate_mode": "single",
+        "gate_span": null
+      },
+      {
+        "kind": "enqueue",
+        "at": 62,
+        "frame": "pulse-fit:3",
+        "hop": 1,
+        "port": "gateway",
+        "class": 7,
+        "queued_bytes": 350,
+        "prior_bytes": 250,
+        "line_free_at": 68,
+        "gate_reason": "guard",
+        "gate_earliest": 180,
+        "gate_mode": "single",
+        "gate_span": null
+      },
+      {
+        "kind": "delivered",
+        "at": 68,
+        "frame": "pulse-fit:1",
+        "hop": null,
+        "port": null,
+        "class": 7
+      },
+      {
+        "kind": "enqueue",
+        "at": 110,
+        "frame": "seam-cross:1",
+        "hop": 1,
+        "port": "gateway",
+        "class": 5,
+        "queued_bytes": 150,
+        "prior_bytes": 0,
+        "line_free_at": 110,
+        "gate_reason": "no-fitting-window",
+        "gate_earliest": null,
+        "gate_mode": "single",
+        "gate_span": null
+      },
+      {
+        "kind": "enqueue",
+        "at": 119,
+        "frame": "always-flow:2",
+        "hop": 1,
+        "port": "gateway",
+        "class": 3,
+        "queued_bytes": 300,
+        "prior_bytes": 150,
+        "line_free_at": 119,
+        "gate_reason": "no-fitting-window",
+        "gate_earliest": null,
+        "gate_mode": "single",
+        "gate_span": null
+      },
+      {
+        "kind": "enqueue",
+        "at": 126,
+        "frame": "seam-cross:2",
+        "hop": 1,
+        "port": "gateway",
+        "class": 5,
+        "queued_bytes": 300,
+        "prior_bytes": 150,
+        "line_free_at": 126,
+        "gate_reason": "no-fitting-window",
+        "gate_earliest": null,
+        "gate_mode": "single",
+        "gate_span": null
+      },
+      {
+        "kind": "enqueue",
+        "at": 127,
+        "frame": "seam-cross:3",
+        "hop": 1,
+        "port": "gateway",
+        "class": 5,
+        "queued_bytes": 450,
+        "prior_bytes": 300,
+        "line_free_at": 127,
+        "gate_reason": "no-fitting-window",
+        "gate_earliest": null,
+        "gate_mode": "single",
+        "gate_span": null
+      },
+      {
+        "kind": "enqueue",
+        "at": 139,
+        "frame": "always-flow:3",
+        "hop": 1,
+        "port": "gateway",
+        "class": 3,
+        "queued_bytes": 450,
+        "prior_bytes": 300,
+        "line_free_at": 139,
+        "gate_reason": "no-fitting-window",
+        "gate_earliest": null,
+        "gate_mode": "single",
+        "gate_span": null
+      }
+    ],
+    "totals": {
+      "pending-expired": 9,
+      "on-time": 1
+    }
+  },
+  "checksum": "d38d5f8d04ce9aa36bd96327a19431ce0e257ae8cf61a35ff950b4cc7515d540"
+}

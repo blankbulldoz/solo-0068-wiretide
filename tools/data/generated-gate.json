@@ -1,0 +1,126 @@
+{
+  "title": "连续开门 · 跨界门表",
+  "horizon": 480,
+  "ports": [
+    {
+      "id": "gateway",
+      "source": "sender",
+      "target": "meter",
+      "rate_mbps": 100,
+      "propagation": 0,
+      "queues": [
+        {
+          "class": 3,
+          "bytes": 64000
+        },
+        {
+          "class": 5,
+          "bytes": 64000
+        },
+        {
+          "class": 7,
+          "bytes": 64000
+        }
+      ],
+      "gate": {
+        "phase": 0,
+        "slots": [
+          {
+            "duration": 10,
+            "open": [
+              3,
+              5
+            ],
+            "guard": 0
+          },
+          {
+            "duration": 10,
+            "open": [
+              3,
+              5
+            ],
+            "guard": 2
+          },
+          {
+            "duration": 10,
+            "open": [
+              3
+            ],
+            "guard": 0
+          },
+          {
+            "duration": 10,
+            "open": [
+              3
+            ],
+            "guard": 0
+          },
+          {
+            "duration": 10,
+            "open": [
+              3
+            ],
+            "guard": 0
+          },
+          {
+            "duration": 10,
+            "open": [
+              3
+            ],
+            "guard": 0
+          },
+          {
+            "duration": 10,
+            "open": [
+              3,
+              7
+            ],
+            "guard": 1
+          },
+          {
+            "duration": 10,
+            "open": [
+              3
+            ],
+            "guard": 0
+          },
+          {
+            "duration": 10,
+            "open": [
+              3
+            ],
+            "guard": 0
+          },
+          {
+            "duration": 10,
+            "open": [
+              3
+            ],
+            "guard": 0
+          },
+          {
+            "duration": 10,
+            "open": [
+              3,
+              5
+            ],
+            "guard": 0
+          },
+          {
+            "duration": 10,
+            "open": [
+              3,
+              5
+            ],
+            "guard": 0
+          }
+        ],
+        "continuous": [
+          3,
+          5
+        ]
+      }
+    }
+  ],
+  "streams": []
+}

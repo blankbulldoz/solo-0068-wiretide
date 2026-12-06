@@ -23,7 +23,7 @@ class Egress:
             duration = self.port.duration(frame.stream.octets)
             permit = eligibility(self.clock, time, kind, duration)
             if permit.earliest == time:
-                return None, (queue, duration, permit.window)
+                return None, (queue, duration, permit)
             if permit.earliest is not None and (future is None or permit.earliest < future):
                 future = permit.earliest
         return future, None
