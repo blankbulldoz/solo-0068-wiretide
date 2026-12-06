@@ -3,8 +3,9 @@ const states = new Map([
   ['on-time', '按时'], ['late', '晚到'], ['dropped', '丢弃'],
   ['pending-expired', '未完成 · 已到期限'], ['pending', '未完成 · 尚有余量'],
 ]);
-const eventNames = {enqueue: '入队', send: '发送', drop: '丢弃', delivered: '送达'};
+const eventNames = {enqueue: '入队', send: '发送', drop: '丢弃', delivered: '送达', preempt: '抢占', 'preempt-denied': '抢占未获准'};
 const gateNames = {eligible: '当前允许', guard: '余窗不足', closed: '当前关门', 'no-fitting-window': '全周期无可用条目'};
+const deniedNames = {'tail-too-short': '剩余字节切不出合法尾片', 'too-late': '切口晚于在发片段终点', gate: '高优队首门窗不满足'};
 let baseline;
 let current;
 let replay;
@@ -131,9 +132,16 @@ function output(lines) {
 
 function eventLine(event) {
   const label = `${event.at} µs  ${eventNames[event.kind]}  ${event.frame}  ${event.port ?? '末端'}`;
-  if (event.kind === 'send') return `${label}  发至 ${event.end}，下一跳 ${event.arrival}，门表 ${event.window.cycle}/${event.window.slot}`;
+  if (event.kind === 'send') {
+    const line = `${label}  发至 ${event.end}，下一跳 ${event.arrival ?? '—'}，门表 ${event.window.cycle}/${event.window.slot}`;
+    if (!event.fragment) return line;
+    const frag = event.fragment;
+    return `${line}，片 ${frag.index}：${frag.offset}→${frag.offset + frag.payload} B，开销 ${frag.overhead} B${frag.final ? '，末片' : ''}`;
+  }
   if (event.kind === 'enqueue') return `${label}  等待 ${event.queued_bytes} B，${gateNames[event.gate_reason]}，最早 ${event.gate_earliest ?? '—'}`;
   if (event.kind === 'drop') return `${label}  已等候 ${event.queued_bytes} B，新增 ${event.octets} B，预算 ${event.capacity} B`;
+  if (event.kind === 'preempt') return `${label}  让位于 ${event.by}，切口完成 ${event.cut_end} µs`;
+  if (event.kind === 'preempt-denied') return `${label}  ${deniedNames[event.reason]}，在发 ${event.blocked_by} 余 ${event.remaining} B`;
   return label;
 }
 
@@ -209,7 +217,8 @@ byId('trace').addEventListener('click', () => action(async () => {
 }));
 byId('ports').addEventListener('click', () => action(async () => {
   const data = await request('ports', {scenario: runningScenario(), port: byId('port').value});
-  output([`${data.port}  观察期内占线 ${data.busy_us} µs`, ...data.events.map(eventLine)]);
+  output([`${data.port}  观察期内占线 ${data.busy_us} µs，分片负载 ${data.payload_bytes} B，分片开销 ${data.overhead_bytes} B，抢占 ${data.preemptions} 次`,
+    ...data.events.map(eventLine)]);
   status('出口占用明细已展开。');
 }));
 byId('gate').addEventListener('click', () => action(async () => {

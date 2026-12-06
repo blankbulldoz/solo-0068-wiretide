@@ -10,6 +10,8 @@ class Journal:
 
     def record(self, kind, stamp, frame, hop, **fields):
         port = frame.stream.path[hop].id if hop < len(frame.stream.path) else None
-        self.events.append({'kind': kind, 'at': stamp, 'frame': frame.id,
-                            'hop': hop + 1 if port else None, 'port': port,
-                            'class': frame.stream.traffic_class, **fields})
+        event = {'kind': kind, 'at': stamp, 'frame': frame.id,
+                 'hop': hop + 1 if port else None, 'port': port,
+                 'class': frame.stream.traffic_class, **fields}
+        self.events.append(event)
+        return event

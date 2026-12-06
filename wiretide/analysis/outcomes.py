@@ -17,5 +17,6 @@ def outcomes(scenario, events):
             state = 'pending-expired' if scenario.horizon >= frame.deadline else 'pending'
         frames.append({'id': frame.id, 'release': frame.release, 'deadline': frame.deadline,
                        'arrival': arrival, 'slack': slack, 'status': state,
-                       'class': frame.stream.traffic_class, 'path': [port.id for port in frame.stream.path]})
+                       'class': frame.stream.traffic_class, 'octets': frame.stream.octets,
+                       'path': [port.id for port in frame.stream.path]})
     return frames, dict(Counter(row['status'] for row in frames))

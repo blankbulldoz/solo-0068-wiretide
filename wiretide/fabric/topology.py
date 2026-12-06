@@ -9,7 +9,16 @@ def parse_fabric(value):
 
 
 def describe_fabric(ports):
-    return [{'port': port.id, 'source': port.source, 'target': port.target,
-             'cycle': port.table.cycle, 'phase': port.table.phase,
-             'rate_mbps': port.rate_mbps, 'propagation': port.propagation,
-             'queue_bytes': port.queue_bytes} for port in sorted(ports.values(), key=lambda item: item.id)]
+    rows = []
+    for port in sorted(ports.values(), key=lambda item: item.id):
+        row = {'port': port.id, 'source': port.source, 'target': port.target,
+               'cycle': port.table.cycle, 'phase': port.table.phase,
+               'rate_mbps': port.rate_mbps, 'propagation': port.propagation,
+               'queue_bytes': port.queue_bytes}
+        if port.preemption is not None:
+            cfg = port.preemption
+            row['preemption'] = {'min_fragment_bytes': cfg.min_fragment_bytes,
+                                 'fragment_granularity': cfg.fragment_granularity,
+                                 'fragment_overhead': cfg.fragment_overhead}
+        rows.append(row)
+    return rows

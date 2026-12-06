@@ -20,5 +20,10 @@ def gate_view(scenario, name, stamp):
 
 def port_events(result, name):
     events = [event for event in result['events'] if event['port'] == name]
-    return {'port': name, 'events': events, 'busy_us': sum(
-        min(event['end'], result['horizon']) - event['at'] for event in events if event['kind'] == 'send')}
+    sends = [event for event in events if event['kind'] == 'send']
+    fragments = [event['fragment'] for event in sends if 'fragment' in event]
+    return {'port': name, 'events': events,
+            'busy_us': sum(min(event['end'], result['horizon']) - event['at'] for event in sends),
+            'payload_bytes': sum(fragment['payload'] for fragment in fragments),
+            'overhead_bytes': sum(fragment['overhead'] for fragment in fragments),
+            'preemptions': sum(1 for event in events if event['kind'] == 'preempt')}

@@ -10,7 +10,8 @@
       "responsibility": "验算协调、场景边界与公开操作",
       "source_paths": [
         "wiretide/application.py",
-        "wiretide/scenario.py"
+        "wiretide/scenario.py",
+        "wiretide/duty.py"
       ]
     },
     {
@@ -258,6 +259,44 @@
       "verification": "python3 -m wiretide.inspection compare"
     },
     {
+      "id": "preemption",
+      "name": "帧抢占双跳证明",
+      "entry": "POST /api/compare 与 POST /api/ports",
+      "steps": [
+        "对照启用与未启用抢占的两场回放",
+        "核对尾片不足的对照组与分片对账"
+      ],
+      "success": "控制帧末端期限由晚到变按时，背景帧到达不变",
+      "failure": "剩余字节切不出合法尾片时记录抢占未获准且结果不变",
+      "module_ids": [
+        "web",
+        "application",
+        "engine",
+        "gates",
+        "analysis"
+      ],
+      "verification": "python3 -m wiretide.inspection preemption"
+    },
+    {
+      "id": "duty",
+      "name": "连续抢占值班回放",
+      "entry": "POST /api/replay 与 POST /api/trace",
+      "steps": [
+        "生成 1.8 秒重复突发场景",
+        "复核多次打断、恰赶与错关及跨关门暂停"
+      ],
+      "success": "报告 2 秒内导出，超期帧可沿两跳查到字节段、开销与完成时刻",
+      "failure": "事件行数远超帧数或占线与分片轨迹对不上",
+      "module_ids": [
+        "web",
+        "application",
+        "engine",
+        "gates",
+        "analysis"
+      ],
+      "verification": "python3 -m wiretide.inspection duty"
+    },
+    {
       "id": "seal",
       "name": "封存一次有效回放",
       "entry": "POST /api/seal",
@@ -318,6 +357,8 @@
     "mechanisms": [
       "带相位的半开门窗定位",
       "整帧线速和保护带判断",
+      "最小分片与粒度约束的合法切口",
+      "高优队首门窗满足时的分片让行",
       "按事件唤醒与同刻归集",
       "FIFO 字节准入",
       "队首严格优先级选择",

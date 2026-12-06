@@ -54,6 +54,14 @@
       "command": "python3 -m wiretide.inspection compare"
     },
     {
+      "workflow_id": "preemption",
+      "command": "python3 -m wiretide.inspection preemption"
+    },
+    {
+      "workflow_id": "duty",
+      "command": "python3 -m wiretide.inspection duty"
+    },
+    {
       "workflow_id": "seal",
       "command": "python3 -m wiretide.inspection seal"
     },

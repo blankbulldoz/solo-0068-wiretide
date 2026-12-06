@@ -4,7 +4,8 @@ from pathlib import Path
 from wiretide.exchange.codec import decode
 
 ROOT = Path(__file__).resolve().parent.parent / 'examples'
-SAMPLES = {'coupled': '错位门窗', 'forked': '分支合流', 'boundary': '周期边界'}
+SAMPLES = {'coupled': '错位门窗', 'forked': '分支合流', 'boundary': '周期边界',
+           'preempt': '帧抢占 · 双跳证明', 'preempt-duty': '连续抢占 · 值班回放'}
 
 
 def load_sample(name):
