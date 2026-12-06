@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 
 from wiretide.contracts import InputError, identifier, integer, sequence, shape
-from wiretide.gates.table import Table, parse_table
+from wiretide.gates.table import SwitchPlan, Table, parse_switch, parse_table
 
 
 @dataclass(frozen=True)
@@ -14,6 +14,7 @@ class Port:
     propagation: int
     queue_bytes: dict[int, int]
     table: Table
+    switch: SwitchPlan | None
 
     def duration(self, octets):
         return (octets * 8 + self.rate_mbps - 1) // self.rate_mbps
@@ -33,6 +34,8 @@ def parse_port(value):
         if kind in queues:
             raise InputError(f'{port_id} 的类别 {kind} 重复')
         queues[kind] = integer(queue['bytes'], '队列字节预算', 1, 100_000)
+    gate = value['gate']
+    table = parse_table(gate, queues.keys())
+    switch = parse_switch(gate['switch'], queues.keys()) if 'switch' in gate else None
     return Port(port_id, source, target, integer(value['rate_mbps'], '线速', 1, 100_000),
-                integer(value['propagation'], '传播时间', 0, 10_000), queues,
-                parse_table(value['gate'], queues.keys()))
+                integer(value['propagation'], '传播时间', 0, 10_000), queues, table, switch)

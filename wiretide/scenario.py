@@ -29,7 +29,10 @@ def parse_scenario(value):
     if len(frames) > MAX_FRAMES:
         raise InputError('展开后的帧数超过上限')
     hops = sum(len(f.stream.path) for f in frames)
-    maximum_checks = 2 * hops * sum(len(port.queue_bytes) * len(port.table.slots) for port in ports.values())
+    maximum_checks = 2 * hops * sum(
+        len(port.queue_bytes)
+        * (len(port.table.slots) + (len(port.switch.slots) if port.switch else 0))
+        for port in ports.values())
     if maximum_checks > MAX_COST:
         raise InputError('回放规模超过预算，请缩短释放计划或拆分场景')
     return Scenario(title, horizon, ports, streams, frames)

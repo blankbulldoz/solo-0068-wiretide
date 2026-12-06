@@ -1,7 +1,8 @@
 """Show a bounded gate interval and filter the actual events for one port."""
 from wiretide.contracts import InputError, integer
 from wiretide.engine.journal import window_data
-from wiretide.gates.clock import Clock
+from wiretide.fabric.topology import switch_summary
+from wiretide.gates.clock import Clock, GateTimeline
 
 
 def select_port(scenario, name):
@@ -10,12 +11,24 @@ def select_port(scenario, name):
     return scenario.ports[name]
 
 
+def build_timeline(port):
+    return GateTimeline(port.table, port.switch) if port.switch else Clock(port.table)
+
+
 def gate_view(scenario, name, stamp):
     port = select_port(scenario, name)
-    clock = Clock(port.table)
-    window = clock.locate(integer(stamp, '查看时刻', 0, scenario.horizon))
-    return {'port': name, 'period': clock.cycle, 'phase': port.table.phase,
-            'window': window_data(window), 'rate_mbps': port.rate_mbps}
+    timeline = build_timeline(port)
+    when = integer(stamp, '查看时刻', 0, scenario.horizon)
+    window = timeline.locate(when)
+    result = {'port': name, 'period': port.table.cycle, 'phase': port.table.phase,
+              'window': window_data(window), 'rate_mbps': port.rate_mbps,
+              'switch': switch_summary(port)}
+    if port.switch is not None:
+        result['effective_at'] = timeline.effective_at
+        result['new_period'] = port.switch.cycle
+        result['new_phase'] = timeline.effective_at
+        result['active_table'] = 'old' if when < timeline.effective_at else 'new'
+    return result
 
 
 def port_events(result, name):

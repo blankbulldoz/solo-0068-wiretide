@@ -64,6 +64,18 @@
     {
       "workflow_id": "verify",
       "command": "python3 -m wiretide.inspection verify"
+    },
+    {
+      "workflow_id": "switchover",
+      "command": "python3 -m wiretide.inspection switchover"
+    },
+    {
+      "workflow_id": "switchgate",
+      "command": "python3 -m wiretide.inspection switchgate"
+    },
+    {
+      "workflow_id": "switchseal",
+      "command": "python3 -m wiretide.inspection switchseal"
     }
   ]
 }

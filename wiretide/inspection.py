@@ -36,7 +36,7 @@ def workspace(call):
     markup = call('/', text=True)
     assert '出口门控回放' in markup and '场景输入' in markup
     assert 'renderTimeline' in call('/desk.js', text=True) and '.layout' in call('/desk.css', text=True)
-    assert set(call('/api/samples')) == {'coupled', 'forked', 'boundary'}
+    assert set(call('/api/samples')) == {'coupled', 'forked', 'boundary', 'switchover'}
     call('/api/sample/unknown', expected=404)
 
 
@@ -139,8 +139,96 @@ def verify(call):
     assert '重新回放' in call('/api/verify', artifact, expected=400)['error']
 
 
+def switchover(call):
+    raw = sample(call, 'switchover')
+    data = call('/api/replay', raw)
+    assert data['totals'] == {'on-time': 4}
+    switches = {event['port']: event for event in data['events'] if event['kind'] == 'switch'}
+    # Effective times are derived from each port's own cycle start, and differ.
+    assert set(switches) == {'inlet', 'outlet'}
+    assert switches['inlet']['at'] == 40 and switches['inlet']['planned_at'] == 37
+    assert switches['outlet']['at'] == 78 and switches['outlet']['planned_at'] == 50
+    assert switches['inlet']['window']['generation'] == 'new'
+    # New table's first cycle starts at the effective instant and is counted from zero.
+    assert (switches['inlet']['window']['cycle'], switches['inlet']['window']['start']) == (0, 40)
+    assert (switches['outlet']['window']['cycle'], switches['outlet']['window']['start']) == (0, 78)
+    by_frame = {}
+    for event in data['events']:
+        if event['frame'] is not None:
+            by_frame.setdefault(event['frame'], []).append(event)
+    # preload: enqueued before the inlet switch, only admitted after it, by the new table.
+    preload = by_frame['preload:1']
+    assert preload[0]['kind'] == 'enqueue' and preload[0]['at'] == 20
+    assert preload[0]['gate_earliest'] == 40
+    inlet_send = next(e for e in preload if e['kind'] == 'send' and e['port'] == 'inlet')
+    assert (inlet_send['at'], inlet_send['window']['generation']) == (40, 'new')
+    # ontick: enqueued exactly at the inlet effective instant, arbitrated on the new table.
+    ontick = by_frame['ontick:1']
+    assert ontick[0]['at'] == 40 and ontick[0]['gate_reason'] == 'eligible'
+    # inflight: frame authorized under the old table still propagating at the outlet switch.
+    inflight_outlet_send = next(e for e in by_frame['inflight:1']
+                                if e['kind'] == 'send' and e['port'] == 'outlet')
+    assert inflight_outlet_send['at'] == 66 and inflight_outlet_send['end'] == 74
+    inflight_delivery = next(e for e in by_frame['inflight:1'] if e['kind'] == 'delivered')
+    assert inflight_delivery['at'] == 79
+    # local: enters arbitration exactly at the outlet effective instant, uses the new table.
+    local_send = next(e for e in by_frame['local:1'] if e['kind'] == 'send')
+    assert (local_send['at'], local_send['window']['generation']) == (78, 'new')
+    # Frames already queued and in transit survive the switch and all reach their last hop.
+    assert all(any(e['kind'] == 'delivered' for e in events) for events in by_frame.values())
+    # Port cycles and phases differ across the two egresses.
+    inlet, outlet = (next(p for p in data['ports'] if p['port'] == name) for name in ('inlet', 'outlet'))
+    assert (inlet['cycle'], inlet['phase']) != (outlet['cycle'], outlet['phase'])
+    assert inlet['switch']['planned_at'] == 37 and outlet['switch']['planned_at'] == 50
+
+
+def switchgate(call):
+    raw = sample(call, 'switchover')
+    # Inlet: old window before the effective instant, new window at and after it.
+    before = call('/api/gate', {'scenario': raw, 'port': 'inlet', 'time': 39})
+    assert before['active_table'] == 'old' and before['effective_at'] == 40
+    assert before['window']['generation'] == 'old'
+    at = call('/api/gate', {'scenario': raw, 'port': 'inlet', 'time': 40})
+    assert at['active_table'] == 'new' and at['new_phase'] == 40
+    assert (at['window']['cycle'], at['window']['slot'], at['window']['start']) == (0, 0, 40)
+    assert at['window']['generation'] == 'new'
+    after = call('/api/gate', {'scenario': raw, 'port': 'inlet', 'time': 52})
+    assert after['active_table'] == 'new' and after['window']['cycle'] == 0 and after['window']['slot'] == 1
+    # Outlet effective instant differs; the same global time is old there but new at the inlet.
+    outlet = call('/api/gate', {'scenario': raw, 'port': 'outlet', 'time': 52})
+    assert outlet['active_table'] == 'old' and outlet['effective_at'] == 78
+    outlet_new = call('/api/gate', {'scenario': raw, 'port': 'outlet', 'time': 78})
+    assert outlet_new['active_table'] == 'new'
+    assert (outlet_new['window']['cycle'], outlet_new['window']['start']) == (0, 78)
+    # A port without a switch keeps the single-table answer and reports no switch.
+    plain = call('/api/gate', {'scenario': sample(call, 'boundary'), 'port': 'bench', 'time': 0})
+    assert plain['switch'] is None and 'active_table' not in plain
+
+
+def switchseal(call):
+    raw = sample(call, 'switchover')
+    key = call('/api/seal', raw)['checksum']
+    artifact = call(f'/api/archive/{key}')
+    verdict = call('/api/verify', artifact)
+    assert verdict['valid'] and verdict['totals'] == {'on-time': 4}
+    # Tampering with the new-table result must fail the independent recompute.
+    artifact['result']['totals']['on-time'] = 9
+    assert '摘要' in call('/api/verify', artifact, expected=400)['error']
+    # Re-signing the tampered result is detected as a recompute mismatch.
+    artifact.pop('checksum')
+    artifact['checksum'] = digest(artifact)
+    assert '重新回放' in call('/api/verify', artifact, expected=400)['error']
+    # Removing the switch from the scenario changes the recomputed result.
+    restored = call(f'/api/archive/{key}')
+    restored['scenario']['ports'][0]['gate'].pop('switch')
+    restored.pop('checksum')
+    restored['checksum'] = digest(restored)
+    assert '重新回放' in call('/api/verify', restored, expected=400)['error']
+
+
 OPERATIONS = {operation.__name__: operation for operation in
-              (workspace, intake, replay, contention, boundary, gate, trace, occupancy, compare, seal, download, verify)}
+              (workspace, intake, replay, contention, boundary, gate, trace, occupancy,
+               compare, seal, download, verify, switchover, switchgate, switchseal)}
 
 
 def main():

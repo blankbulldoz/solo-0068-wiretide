@@ -1,5 +1,5 @@
 """Combine each queue head's gate qualification with link occupancy."""
-from wiretide.gates.clock import Clock
+from wiretide.gates.clock import Clock, GateTimeline
 from wiretide.gates.eligibility import eligibility
 
 from .backlog import Backlog
@@ -8,7 +8,7 @@ from .backlog import Backlog
 class Egress:
     def __init__(self, port):
         self.port = port
-        self.clock = Clock(port.table)
+        self.clock = GateTimeline(port.table, port.switch) if port.switch else Clock(port.table)
         self.free_at = 0
         self.queues = {kind: Backlog(port.queue_bytes[kind]) for kind in sorted(port.queue_bytes, reverse=True)}
 

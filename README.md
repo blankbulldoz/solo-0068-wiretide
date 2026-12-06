@@ -17,7 +17,7 @@ python3 -m wiretide --port 8768
 
 ## 输入与接口
 
-场景包含 `title`、`horizon`、`ports`、`streams`。每个出口声明源节点、目标节点、速率、传播时间、队列字节容量及门表。门表由 `phase` 与 `slots` 组成。开放类别采用 0–7，较大的类别优先。同类按入队顺序处理。同刻入队按流标识、帧序号排序。流声明固定路径、线上字节数、相对期限及释放时间数组，或由 `first`、`period`、`count` 构成的周期计划。时间单位为 µs。回放范围不超过 2,000,000 µs，展开最多 320 帧，并受总工作量预算约束。
+场景包含 `title`、`horizon`、`ports`、`streams`。每个出口声明源节点、目标节点、速率、传播时间、队列字节容量及门表。门表由 `phase` 与 `slots` 组成，并可在 `gate.switch` 声明一次逐端口换表：给出计划时刻 `at` 和新表 `slots`。端口在旧表第一个不小于 `at` 的本地周期起点实际生效，新表首周期从该实际生效时刻起计为周期 0；各端口周期与相位可不同。生效前已开始的传输不抢占、自然结束，队中与在途帧继续保留；恰在生效时刻进入仲裁的帧按新表处理。开放类别采用 0–7，较大的类别优先。同类按入队顺序处理。同刻入队按流标识、帧序号排序。流声明固定路径、线上字节数、相对期限及释放时间数组，或由 `first`、`period`、`count` 构成的周期计划。时间单位为 µs。回放范围不超过 2,000,000 µs，展开最多 320 帧，并受总工作量预算约束。
 
 | 接口 | 请求及结果 |
 | --- | --- |
@@ -42,4 +42,7 @@ curl -sS -H 'Content-Type: application/json' --data-binary @examples/coupled.jso
 ```bash
 python3 -m wiretide.inspection contention
 python3 -m wiretide.inspection verify
+python3 -m wiretide.inspection switchover
+python3 -m wiretide.inspection switchgate
+python3 -m wiretide.inspection switchseal
 ```

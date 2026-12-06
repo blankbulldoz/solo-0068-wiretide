@@ -14,6 +14,10 @@ class Replay:
         self.journal = Journal()
         for frame in scenario.frames:
             self.agenda.arrive(frame.release, frame, 0)
+        for name, egress in sorted(self.egresses.items()):
+            clock = egress.clock
+            if hasattr(clock, 'effective_at') and clock.effective_at <= scenario.horizon:
+                self.agenda.notice(name, clock.effective_at)
 
     def _receive(self, stamp, frame, hop):
         if hop == len(frame.stream.path):
@@ -33,6 +37,11 @@ class Replay:
                             gate_reason=gate.reason, gate_earliest=gate.earliest)
         return port.id
 
+    def _switch(self, stamp, port):
+        egress = self.egresses[port]
+        self.journal.record_switch(port, stamp, egress.port.switch.planned_at,
+                                   egress.clock.first_new_window())
+
     def _start_eligible(self, port, stamp):
         egress = self.egresses[port]
         next_time, choice = egress.next_send(stamp)
@@ -49,7 +58,9 @@ class Replay:
         self.agenda.wake(port, egress.free_at)
 
     def run(self):
-        for stamp, arrivals, ready in self.agenda.batches(self.scenario.horizon):
+        for stamp, arrivals, ready, switches in self.agenda.batches(self.scenario.horizon):
+            for port in switches:
+                self._switch(stamp, port)
             for frame, hop in arrivals:
                 port = self._receive(stamp, frame, hop)
                 if port is not None:

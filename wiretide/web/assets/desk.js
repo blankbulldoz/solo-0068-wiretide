@@ -3,7 +3,7 @@ const states = new Map([
   ['on-time', '按时'], ['late', '晚到'], ['dropped', '丢弃'],
   ['pending-expired', '未完成 · 已到期限'], ['pending', '未完成 · 尚有余量'],
 ]);
-const eventNames = {enqueue: '入队', send: '发送', drop: '丢弃', delivered: '送达'};
+const eventNames = {enqueue: '入队', send: '发送', drop: '丢弃', delivered: '送达', switch: '门表切换'};
 const gateNames = {eligible: '当前允许', guard: '余窗不足', closed: '当前关门', 'no-fitting-window': '全周期无可用条目'};
 let baseline;
 let current;
@@ -130,8 +130,11 @@ function output(lines) {
 }
 
 function eventLine(event) {
+  if (event.kind === 'switch') {
+    return `${event.at} µs  门表切换  ${event.port}  计划时刻 ${event.planned_at}，新表条目 ${event.window.cycle}/${event.window.slot}，区间 [${event.window.start}, ${event.window.end})`;
+  }
   const label = `${event.at} µs  ${eventNames[event.kind]}  ${event.frame}  ${event.port ?? '末端'}`;
-  if (event.kind === 'send') return `${label}  发至 ${event.end}，下一跳 ${event.arrival}，门表 ${event.window.cycle}/${event.window.slot}`;
+  if (event.kind === 'send') return `${label}  发至 ${event.end}，下一跳 ${event.arrival}，门表 ${event.window.cycle}/${event.window.slot}（${event.window.generation === 'new' ? '新表' : '旧表'}）`;
   if (event.kind === 'enqueue') return `${label}  等待 ${event.queued_bytes} B，${gateNames[event.gate_reason]}，最早 ${event.gate_earliest ?? '—'}`;
   if (event.kind === 'drop') return `${label}  已等候 ${event.queued_bytes} B，新增 ${event.octets} B，预算 ${event.capacity} B`;
   return label;
@@ -216,9 +219,13 @@ byId('gate').addEventListener('click', () => action(async () => {
   const time = byId('at').valueAsNumber;
   const data = await request('gate', {scenario: runningScenario(), port: byId('port').value, time});
   const win = data.window;
-  output([`${data.port}  周期 ${data.period} µs，相位 ${data.phase} µs，速率 ${data.rate_mbps} Mb/s`,
-    `${time} µs 属于周期 ${win.cycle} / 条目 ${win.slot}，区间 [${win.start}, ${win.end})`,
-    `开放类别 ${win.open.join('、') || '全部关闭'}，传输最迟于 ${win.usable_until} µs 完成`]);
+  const lines = [`${data.port}  周期 ${data.period} µs，相位 ${data.phase} µs，速率 ${data.rate_mbps} Mb/s`,
+    `${time} µs 属于${win.generation === 'new' ? '新' : '旧'}表周期 ${win.cycle} / 条目 ${win.slot}，区间 [${win.start}, ${win.end})`,
+    `开放类别 ${win.open.join('、') || '全部关闭'}，传输最迟于 ${win.usable_until} µs 完成`];
+  if (data.switch) {
+    lines.push(`门表切换：计划 ${data.switch.planned_at} µs，实际生效 ${data.effective_at} µs，新表周期 ${data.new_period} µs，当前为${data.active_table === 'new' ? '新' : '旧'}表`);
+  }
+  output(lines);
   status('门窗已展开。');
 }));
 window.addEventListener('resize', renderTimeline);
