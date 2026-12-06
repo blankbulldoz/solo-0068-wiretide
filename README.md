@@ -37,7 +37,14 @@ curl -sS -H 'Content-Type: application/json' --data-binary @examples/coupled.jso
 
 ## 运行核验
 
-自动化测试套件暂缓。`.project-runtime.json` 列出各工作流的有界线上合同检查，每项通过临时环回实例访问真实入口，文件操作使用临时目录。
+同刻事件验收位于 `wiretide/acceptance.py`：一组独立推导的两跳小场景，沿事件时间轴逐条核对入队、发帧、丢弃与期限证据，可整体或单例重复运行，失败时报告首个分歧的时刻、出口与字段。
+
+```bash
+python3 -m wiretide.acceptance            # 全部用例
+python3 -m wiretide.acceptance converge   # 单个用例
+```
+
+`.project-runtime.json` 列出各工作流的有界线上合同检查，每项通过临时环回实例访问真实入口，文件操作使用临时目录。
 
 ```bash
 python3 -m wiretide.inspection contention
