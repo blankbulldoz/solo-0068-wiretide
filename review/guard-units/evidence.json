@@ -1,0 +1,2173 @@
+{
+  "E10_bucket_compile_check": [
+    {
+      "rate_mbps": 80,
+      "rows": [
+        {
+          "ceil_matches_target": true,
+          "ceil_recompiled_us": 1,
+          "first_byte": 1,
+          "floor_matches_target": true,
+          "floor_recompiled_us": 1,
+          "guard_us": 1,
+          "last_byte": 10
+        },
+        {
+          "ceil_matches_target": true,
+          "ceil_recompiled_us": 2,
+          "first_byte": 11,
+          "floor_matches_target": true,
+          "floor_recompiled_us": 2,
+          "guard_us": 2,
+          "last_byte": 20
+        },
+        {
+          "ceil_matches_target": true,
+          "ceil_recompiled_us": 3,
+          "first_byte": 21,
+          "floor_matches_target": true,
+          "floor_recompiled_us": 3,
+          "guard_us": 3,
+          "last_byte": 30
+        },
+        {
+          "ceil_matches_target": true,
+          "ceil_recompiled_us": 4,
+          "first_byte": 31,
+          "floor_matches_target": true,
+          "floor_recompiled_us": 4,
+          "guard_us": 4,
+          "last_byte": 40
+        },
+        {
+          "ceil_matches_target": true,
+          "ceil_recompiled_us": 5,
+          "first_byte": 41,
+          "floor_matches_target": true,
+          "floor_recompiled_us": 5,
+          "guard_us": 5,
+          "last_byte": 50
+        }
+      ]
+    },
+    {
+      "rate_mbps": 200,
+      "rows": [
+        {
+          "ceil_matches_target": true,
+          "ceil_recompiled_us": 1,
+          "first_byte": 1,
+          "floor_matches_target": true,
+          "floor_recompiled_us": 1,
+          "guard_us": 1,
+          "last_byte": 25
+        },
+        {
+          "ceil_matches_target": true,
+          "ceil_recompiled_us": 2,
+          "first_byte": 26,
+          "floor_matches_target": true,
+          "floor_recompiled_us": 2,
+          "guard_us": 2,
+          "last_byte": 50
+        },
+        {
+          "ceil_matches_target": true,
+          "ceil_recompiled_us": 3,
+          "first_byte": 51,
+          "floor_matches_target": true,
+          "floor_recompiled_us": 3,
+          "guard_us": 3,
+          "last_byte": 75
+        },
+        {
+          "ceil_matches_target": true,
+          "ceil_recompiled_us": 4,
+          "first_byte": 76,
+          "floor_matches_target": true,
+          "floor_recompiled_us": 4,
+          "guard_us": 4,
+          "last_byte": 100
+        },
+        {
+          "ceil_matches_target": true,
+          "ceil_recompiled_us": 5,
+          "first_byte": 101,
+          "floor_matches_target": true,
+          "floor_recompiled_us": 5,
+          "guard_us": 5,
+          "last_byte": 125
+        }
+      ]
+    }
+  ],
+  "E10_byte_buckets": {
+    "200": [
+      {
+        "byte_count": 25,
+        "first_byte": 1,
+        "guard_us": 1,
+        "last_byte": 25
+      },
+      {
+        "byte_count": 25,
+        "first_byte": 26,
+        "guard_us": 2,
+        "last_byte": 50
+      },
+      {
+        "byte_count": 25,
+        "first_byte": 51,
+        "guard_us": 3,
+        "last_byte": 75
+      },
+      {
+        "byte_count": 25,
+        "first_byte": 76,
+        "guard_us": 4,
+        "last_byte": 100
+      },
+      {
+        "byte_count": 25,
+        "first_byte": 101,
+        "guard_us": 5,
+        "last_byte": 125
+      }
+    ],
+    "80": [
+      {
+        "byte_count": 10,
+        "first_byte": 1,
+        "guard_us": 1,
+        "last_byte": 10
+      },
+      {
+        "byte_count": 10,
+        "first_byte": 11,
+        "guard_us": 2,
+        "last_byte": 20
+      },
+      {
+        "byte_count": 10,
+        "first_byte": 21,
+        "guard_us": 3,
+        "last_byte": 30
+      },
+      {
+        "byte_count": 10,
+        "first_byte": 31,
+        "guard_us": 4,
+        "last_byte": 40
+      },
+      {
+        "byte_count": 10,
+        "first_byte": 41,
+        "guard_us": 5,
+        "last_byte": 50
+      }
+    ]
+  },
+  "E11_byte_domain_versus_compiler": {
+    "E3_bytes_51_at_200": {
+      "byte_domain_admits": true,
+      "byte_domain_guard_start_us": "15.9600",
+      "byte_domain_last_bit_us": "15.2000",
+      "compiled_admits": false,
+      "compiled_frame_us": 4,
+      "compiled_guard_start_us": 15,
+      "compiled_guard_us": 3,
+      "compiled_last_bit_us": 16,
+      "frame_line_us_exact": "3.2000",
+      "guard_bytes": 51,
+      "guard_line_us_exact": "2.0400",
+      "octets": 80,
+      "rate_mbps": 200,
+      "slot_end": 18,
+      "slot_start": 4,
+      "start_us": 12
+    },
+    "E5_bench": {
+      "byte_domain_admits": true,
+      "byte_domain_guard_start_us": "11.9000",
+      "byte_domain_last_bit_us": "11.9000",
+      "compiled_admits": false,
+      "compiled_frame_us": 5,
+      "compiled_guard_start_us": 11,
+      "compiled_guard_us": 6,
+      "compiled_last_bit_us": 12,
+      "frame_line_us_exact": "4.9000",
+      "guard_bytes": 51,
+      "guard_line_us_exact": "5.1000",
+      "octets": 49,
+      "rate_mbps": 80,
+      "slot_end": 17,
+      "slot_start": 7,
+      "start_us": 7
+    },
+    "E5_observer": {
+      "byte_domain_admits": true,
+      "byte_domain_guard_start_us": "16.0400",
+      "byte_domain_last_bit_us": "16.0400",
+      "compiled_admits": false,
+      "compiled_frame_us": 13,
+      "compiled_guard_start_us": 16,
+      "compiled_guard_us": 2,
+      "compiled_last_bit_us": 17,
+      "frame_line_us_exact": "12.0400",
+      "guard_bytes": 49,
+      "guard_line_us_exact": "1.9600",
+      "octets": 301,
+      "rate_mbps": 200,
+      "slot_end": 18,
+      "slot_start": 4,
+      "start_us": 4
+    }
+  },
+  "E11_byte_fit_compiler_refusal": [
+    {
+      "byte_domain_admits": true,
+      "byte_domain_guard_start_offset_us": "9.9000",
+      "byte_domain_last_bit_offset_us": "9.9000",
+      "byte_sum": 100,
+      "guard_bytes": 1,
+      "guard_us": 1,
+      "line_time_us": 10,
+      "octets": 99,
+      "rate_mbps": 80,
+      "slot_capacity_bytes": 100,
+      "slot_duration_us": 10,
+      "slot_end": 17,
+      "slot_start": 7,
+      "time_sum_us": 11
+    },
+    {
+      "byte_domain_admits": true,
+      "byte_domain_guard_start_offset_us": "13.9600",
+      "byte_domain_last_bit_offset_us": "13.9600",
+      "byte_sum": 350,
+      "guard_bytes": 1,
+      "guard_us": 1,
+      "line_time_us": 14,
+      "octets": 349,
+      "rate_mbps": 200,
+      "slot_capacity_bytes": 350,
+      "slot_duration_us": 14,
+      "slot_end": 18,
+      "slot_start": 4,
+      "time_sum_us": 15
+    }
+  ],
+  "E12_byte_intent_loss": [
+    {
+      "byte_loss": 9,
+      "compiled_us": 2,
+      "intended_bytes": 11,
+      "rate_mbps": 80,
+      "recovered_bytes": 20,
+      "roundtrip_exact": false
+    },
+    {
+      "byte_loss": 5,
+      "compiled_us": 2,
+      "intended_bytes": 15,
+      "rate_mbps": 80,
+      "recovered_bytes": 20,
+      "roundtrip_exact": false
+    },
+    {
+      "byte_loss": 5,
+      "compiled_us": 4,
+      "intended_bytes": 35,
+      "rate_mbps": 80,
+      "recovered_bytes": 40,
+      "roundtrip_exact": false
+    },
+    {
+      "byte_loss": 24,
+      "compiled_us": 2,
+      "intended_bytes": 26,
+      "rate_mbps": 200,
+      "recovered_bytes": 50,
+      "roundtrip_exact": false
+    },
+    {
+      "byte_loss": 24,
+      "compiled_us": 3,
+      "intended_bytes": 51,
+      "rate_mbps": 200,
+      "recovered_bytes": 75,
+      "roundtrip_exact": false
+    },
+    {
+      "byte_loss": 1,
+      "compiled_us": 3,
+      "intended_bytes": 74,
+      "rate_mbps": 200,
+      "recovered_bytes": 75,
+      "roundtrip_exact": false
+    }
+  ],
+  "E13_under_protection_at_200": {
+    "bytes_20": {
+      "replay": {
+        "deliveries": [
+          [
+            "probe:1",
+            18
+          ]
+        ],
+        "drops": [],
+        "enqueues": [
+          [
+            "probe:1",
+            "observer",
+            4,
+            "eligible",
+            4
+          ]
+        ],
+        "frames": [
+          [
+            "probe:1",
+            "on-time",
+            18,
+            18,
+            0
+          ]
+        ],
+        "sends": [
+          [
+            "probe:1",
+            "observer",
+            4,
+            17,
+            18,
+            0,
+            0,
+            4,
+            18,
+            17
+          ]
+        ],
+        "totals": {
+          "on-time": 1
+        }
+      },
+      "status": 200
+    },
+    "deadline": 18,
+    "legacy_fits_at_4": false,
+    "legacy_guard_us": 2,
+    "legacy_microseconds_2": {
+      "replay": {
+        "deliveries": [
+          [
+            "probe:1",
+            32
+          ]
+        ],
+        "drops": [],
+        "enqueues": [
+          [
+            "probe:1",
+            "observer",
+            4,
+            "guard",
+            18
+          ]
+        ],
+        "frames": [
+          [
+            "probe:1",
+            "late",
+            32,
+            18,
+            -14
+          ]
+        ],
+        "sends": [
+          [
+            "probe:1",
+            "observer",
+            18,
+            31,
+            32,
+            0,
+            1,
+            18,
+            34,
+            34
+          ]
+        ],
+        "totals": {
+          "late": 1
+        }
+      },
+      "status": 200
+    },
+    "legacy_usable_until": 16,
+    "line_time_us": 13,
+    "octets": 325,
+    "slot0": {
+      "end": 18,
+      "start": 4
+    },
+    "twenty_bytes_fits_at_4": true,
+    "twenty_bytes_guard_us_at_200": 1,
+    "twenty_bytes_usable_until": 17
+  },
+  "E14_non_multiple_of_8_migration": {
+    "ceil_migration_bytes": 13,
+    "ceil_recompiled_us": 2,
+    "floor_migration_bytes": 12,
+    "floor_recompiled_us": 1,
+    "legacy_guard_us": 1,
+    "rate_mbps": 100,
+    "results": {
+      "ceil_bytes": {
+        "guard_us": 2,
+        "replay": {
+          "deliveries": [
+            [
+              "probe:1",
+              16
+            ]
+          ],
+          "drops": [],
+          "enqueues": [
+            [
+              "probe:1",
+              "line100",
+              3,
+              "guard",
+              10
+            ]
+          ],
+          "frames": [
+            [
+              "probe:1",
+              "late",
+              16,
+              11,
+              -5
+            ]
+          ],
+          "sends": [
+            [
+              "probe:1",
+              "line100",
+              10,
+              16,
+              16,
+              1,
+              0,
+              10,
+              20,
+              18
+            ]
+          ],
+          "totals": {
+            "late": 1
+          }
+        },
+        "status": 200
+      },
+      "floor_bytes": {
+        "guard_us": 1,
+        "replay": {
+          "deliveries": [
+            [
+              "probe:1",
+              9
+            ]
+          ],
+          "drops": [],
+          "enqueues": [
+            [
+              "probe:1",
+              "line100",
+              3,
+              "eligible",
+              3
+            ]
+          ],
+          "frames": [
+            [
+              "probe:1",
+              "on-time",
+              9,
+              11,
+              2
+            ]
+          ],
+          "sends": [
+            [
+              "probe:1",
+              "line100",
+              3,
+              9,
+              9,
+              0,
+              0,
+              0,
+              10,
+              9
+            ]
+          ],
+          "totals": {
+            "on-time": 1
+          }
+        },
+        "status": 200
+      },
+      "legacy": {
+        "guard_us": 1,
+        "replay": {
+          "deliveries": [
+            [
+              "probe:1",
+              9
+            ]
+          ],
+          "drops": [],
+          "enqueues": [
+            [
+              "probe:1",
+              "line100",
+              3,
+              "eligible",
+              3
+            ]
+          ],
+          "frames": [
+            [
+              "probe:1",
+              "on-time",
+              9,
+              11,
+              2
+            ]
+          ],
+          "sends": [
+            [
+              "probe:1",
+              "line100",
+              3,
+              9,
+              9,
+              0,
+              0,
+              0,
+              10,
+              9
+            ]
+          ],
+          "totals": {
+            "on-time": 1
+          }
+        },
+        "status": 200
+      }
+    }
+  },
+  "E1_migration": {
+    "compare_changed": 0,
+    "compare_status": 200,
+    "conversion": [
+      {
+        "port": "bench",
+        "rate_mbps": 80,
+        "slots": [
+          {
+            "exact": true,
+            "guard_bytes": 20,
+            "guard_us": 2,
+            "recompiled_us": 2,
+            "slot": 0,
+            "slot_capacity_bytes": 100,
+            "slot_duration_us": 10
+          },
+          {
+            "exact": true,
+            "guard_bytes": 10,
+            "guard_us": 1,
+            "recompiled_us": 1,
+            "slot": 1,
+            "slot_capacity_bytes": 100,
+            "slot_duration_us": 10
+          },
+          {
+            "exact": true,
+            "guard_bytes": 0,
+            "guard_us": 0,
+            "recompiled_us": 0,
+            "slot": 2,
+            "slot_capacity_bytes": 100,
+            "slot_duration_us": 10
+          }
+        ]
+      },
+      {
+        "port": "observer",
+        "rate_mbps": 200,
+        "slots": [
+          {
+            "exact": true,
+            "guard_bytes": 50,
+            "guard_us": 2,
+            "recompiled_us": 2,
+            "slot": 0,
+            "slot_capacity_bytes": 350,
+            "slot_duration_us": 14
+          },
+          {
+            "exact": true,
+            "guard_bytes": 0,
+            "guard_us": 0,
+            "recompiled_us": 0,
+            "slot": 1,
+            "slot_capacity_bytes": 400,
+            "slot_duration_us": 16
+          }
+        ]
+      }
+    ],
+    "events_identical": true,
+    "frames_identical": true,
+    "legacy_bundle_checksum": "27e98e38deb5bffa8ea1ed6cf4dacaa1b7c16786d773cde7687b4adb824e93cb",
+    "legacy_replay_status": 200,
+    "legacy_seal_status": 200,
+    "legacy_totals": {
+      "dropped": 3,
+      "late": 2,
+      "on-time": 5,
+      "pending": 1,
+      "pending-expired": 2
+    },
+    "migrated_bundle_checksum": "27e98e38deb5bffa8ea1ed6cf4dacaa1b7c16786d773cde7687b4adb824e93cb",
+    "migrated_seal_status": 200,
+    "note": "the byte round-trip reproduces both the report and the sealed digest for this sample",
+    "recompiled_status": 200,
+    "recompiled_totals": {
+      "dropped": 3,
+      "late": 2,
+      "on-time": 5,
+      "pending": 1,
+      "pending-expired": 2
+    },
+    "result_digest_equal": true
+  },
+  "E1b_literal_byte_fill": {
+    "cases": [
+      {
+        "case": "bench_slot0_guard_20",
+        "error": "保护时间 应为 0 至 10 的整数",
+        "expected_status": 400,
+        "http_status": 400,
+        "literal_guard": 20
+      },
+      {
+        "case": "observer_slot0_guard_50",
+        "error": "保护时间 应为 0 至 14 的整数",
+        "expected_status": 400,
+        "http_status": 400,
+        "literal_guard": 50
+      },
+      {
+        "case": "bench_slot1_guard_10",
+        "error": null,
+        "expected_status": 200,
+        "http_status": 200,
+        "literal_guard": 10
+      }
+    ],
+    "note": "guard 10 is accepted because slot duration is 10, yet at 80 Mb/s it removes 100 bytes of usable tail",
+    "slot1_10_bytes_intent": {
+      "guard_us": 1,
+      "replay": {
+        "deliveries": [
+          [
+            "probe:1",
+            51
+          ]
+        ],
+        "drops": [],
+        "enqueues": [
+          [
+            "probe:1",
+            "bench",
+            47,
+            "eligible",
+            47
+          ]
+        ],
+        "frames": [
+          [
+            "probe:1",
+            "on-time",
+            51,
+            57,
+            6
+          ]
+        ],
+        "sends": [
+          [
+            "probe:1",
+            "bench",
+            47,
+            51,
+            51,
+            1,
+            1,
+            47,
+            57,
+            56
+          ]
+        ],
+        "totals": {
+          "on-time": 1
+        }
+      }
+    },
+    "slot1_literal_10": {
+      "guard_us": 10,
+      "replay": {
+        "deliveries": [],
+        "drops": [],
+        "enqueues": [
+          [
+            "probe:1",
+            "bench",
+            47,
+            "guard",
+            67
+          ]
+        ],
+        "frames": [
+          [
+            "probe:1",
+            "pending-expired",
+            null,
+            57,
+            null
+          ]
+        ],
+        "sends": [],
+        "totals": {
+          "pending-expired": 1
+        }
+      }
+    }
+  },
+  "E2_chain": {
+    "bench_line_time_us": 4,
+    "bytes_20_bench_50_observer": {
+      "replay": {
+        "deliveries": [
+          [
+            "probe:1",
+            21
+          ]
+        ],
+        "drops": [],
+        "enqueues": [
+          [
+            "probe:1",
+            "bench",
+            11,
+            "eligible",
+            11
+          ],
+          [
+            "probe:1",
+            "observer",
+            15,
+            "guard",
+            18
+          ]
+        ],
+        "frames": [
+          [
+            "probe:1",
+            "late",
+            21,
+            19,
+            -2
+          ]
+        ],
+        "sends": [
+          [
+            "probe:1",
+            "bench",
+            11,
+            15,
+            15,
+            0,
+            0,
+            7,
+            17,
+            15
+          ],
+          [
+            "probe:1",
+            "observer",
+            18,
+            20,
+            21,
+            0,
+            1,
+            18,
+            34,
+            34
+          ]
+        ],
+        "totals": {
+          "late": 1
+        }
+      },
+      "status": 200
+    },
+    "bytes_20_each": {
+      "replay": {
+        "deliveries": [
+          [
+            "probe:1",
+            18
+          ]
+        ],
+        "drops": [],
+        "enqueues": [
+          [
+            "probe:1",
+            "bench",
+            11,
+            "eligible",
+            11
+          ],
+          [
+            "probe:1",
+            "observer",
+            15,
+            "eligible",
+            15
+          ]
+        ],
+        "frames": [
+          [
+            "probe:1",
+            "on-time",
+            18,
+            19,
+            1
+          ]
+        ],
+        "sends": [
+          [
+            "probe:1",
+            "bench",
+            11,
+            15,
+            15,
+            0,
+            0,
+            7,
+            17,
+            15
+          ],
+          [
+            "probe:1",
+            "observer",
+            15,
+            17,
+            18,
+            0,
+            0,
+            4,
+            18,
+            17
+          ]
+        ],
+        "totals": {
+          "on-time": 1
+        }
+      },
+      "status": 200
+    },
+    "deadline": 19,
+    "microseconds_2_each": {
+      "replay": {
+        "deliveries": [
+          [
+            "probe:1",
+            21
+          ]
+        ],
+        "drops": [],
+        "enqueues": [
+          [
+            "probe:1",
+            "bench",
+            11,
+            "eligible",
+            11
+          ],
+          [
+            "probe:1",
+            "observer",
+            15,
+            "guard",
+            18
+          ]
+        ],
+        "frames": [
+          [
+            "probe:1",
+            "late",
+            21,
+            19,
+            -2
+          ]
+        ],
+        "sends": [
+          [
+            "probe:1",
+            "bench",
+            11,
+            15,
+            15,
+            0,
+            0,
+            7,
+            17,
+            15
+          ],
+          [
+            "probe:1",
+            "observer",
+            18,
+            20,
+            21,
+            0,
+            1,
+            18,
+            34,
+            34
+          ]
+        ],
+        "totals": {
+          "late": 1
+        }
+      },
+      "status": 200
+    },
+    "observer_line_time_us": 2,
+    "octets": 40
+  },
+  "E3_observer_quantization": {
+    "bytes_50": {
+      "replay": {
+        "deliveries": [
+          [
+            "probe:1",
+            17
+          ]
+        ],
+        "drops": [],
+        "enqueues": [
+          [
+            "probe:1",
+            "observer",
+            12,
+            "eligible",
+            12
+          ]
+        ],
+        "frames": [
+          [
+            "probe:1",
+            "on-time",
+            17,
+            17,
+            0
+          ]
+        ],
+        "sends": [
+          [
+            "probe:1",
+            "observer",
+            12,
+            16,
+            17,
+            0,
+            0,
+            4,
+            18,
+            16
+          ]
+        ],
+        "totals": {
+          "on-time": 1
+        }
+      },
+      "status": 200
+    },
+    "bytes_51": {
+      "replay": {
+        "deliveries": [
+          [
+            "probe:1",
+            23
+          ]
+        ],
+        "drops": [],
+        "enqueues": [
+          [
+            "probe:1",
+            "observer",
+            12,
+            "guard",
+            18
+          ]
+        ],
+        "frames": [
+          [
+            "probe:1",
+            "late",
+            23,
+            17,
+            -6
+          ]
+        ],
+        "sends": [
+          [
+            "probe:1",
+            "observer",
+            18,
+            22,
+            23,
+            0,
+            1,
+            18,
+            34,
+            34
+          ]
+        ],
+        "totals": {
+          "late": 1
+        }
+      },
+      "status": 200
+    },
+    "deadline": 17,
+    "guard_50_bytes_us": 2,
+    "guard_51_bytes_us": 3,
+    "line_time_us": 4,
+    "microseconds_2": {
+      "replay": {
+        "deliveries": [
+          [
+            "probe:1",
+            17
+          ]
+        ],
+        "drops": [],
+        "enqueues": [
+          [
+            "probe:1",
+            "observer",
+            12,
+            "eligible",
+            12
+          ]
+        ],
+        "frames": [
+          [
+            "probe:1",
+            "on-time",
+            17,
+            17,
+            0
+          ]
+        ],
+        "sends": [
+          [
+            "probe:1",
+            "observer",
+            12,
+            16,
+            17,
+            0,
+            0,
+            4,
+            18,
+            16
+          ]
+        ],
+        "totals": {
+          "on-time": 1
+        }
+      },
+      "status": 200
+    },
+    "octets": 80,
+    "slot0": {
+      "end": 18,
+      "start": 4
+    }
+  },
+  "E4_rate_dependence": {
+    "bench_bytes_50": {
+      "replay": {
+        "deliveries": [
+          [
+            "probe:1",
+            21
+          ]
+        ],
+        "drops": [],
+        "enqueues": [
+          [
+            "probe:1",
+            "bench",
+            11,
+            "guard",
+            17
+          ]
+        ],
+        "frames": [
+          [
+            "probe:1",
+            "late",
+            21,
+            16,
+            -5
+          ]
+        ],
+        "sends": [
+          [
+            "probe:1",
+            "bench",
+            17,
+            21,
+            21,
+            0,
+            1,
+            17,
+            27,
+            26
+          ]
+        ],
+        "totals": {
+          "late": 1
+        }
+      },
+      "status": 200
+    },
+    "bench_guard_2us": 2,
+    "bench_guard_50_bytes_us": 5,
+    "bench_microseconds_2": {
+      "replay": {
+        "deliveries": [
+          [
+            "probe:1",
+            15
+          ]
+        ],
+        "drops": [],
+        "enqueues": [
+          [
+            "probe:1",
+            "bench",
+            11,
+            "eligible",
+            11
+          ]
+        ],
+        "frames": [
+          [
+            "probe:1",
+            "on-time",
+            15,
+            16,
+            1
+          ]
+        ],
+        "sends": [
+          [
+            "probe:1",
+            "bench",
+            11,
+            15,
+            15,
+            0,
+            0,
+            7,
+            17,
+            15
+          ]
+        ],
+        "totals": {
+          "on-time": 1
+        }
+      },
+      "status": 200
+    },
+    "deadline": 16,
+    "observer_bytes_50": {
+      "replay": {
+        "deliveries": [
+          [
+            "probe:1",
+            14
+          ]
+        ],
+        "drops": [],
+        "enqueues": [
+          [
+            "probe:1",
+            "observer",
+            11,
+            "eligible",
+            11
+          ]
+        ],
+        "frames": [
+          [
+            "probe:1",
+            "on-time",
+            14,
+            16,
+            2
+          ]
+        ],
+        "sends": [
+          [
+            "probe:1",
+            "observer",
+            11,
+            13,
+            14,
+            0,
+            0,
+            4,
+            18,
+            16
+          ]
+        ],
+        "totals": {
+          "on-time": 1
+        }
+      },
+      "status": 200
+    },
+    "observer_guard_50_bytes_us": 2,
+    "octets": 40,
+    "shared_2_us": {
+      "replay": {
+        "deliveries": [
+          [
+            "observer-probe:1",
+            14
+          ],
+          [
+            "bench-probe:1",
+            15
+          ]
+        ],
+        "drops": [],
+        "enqueues": [
+          [
+            "bench-probe:1",
+            "bench",
+            11,
+            "eligible",
+            11
+          ],
+          [
+            "observer-probe:1",
+            "observer",
+            11,
+            "eligible",
+            11
+          ]
+        ],
+        "frames": [
+          [
+            "bench-probe:1",
+            "on-time",
+            15,
+            16,
+            1
+          ],
+          [
+            "observer-probe:1",
+            "on-time",
+            14,
+            16,
+            2
+          ]
+        ],
+        "sends": [
+          [
+            "bench-probe:1",
+            "bench",
+            11,
+            15,
+            15,
+            0,
+            0,
+            7,
+            17,
+            15
+          ],
+          [
+            "observer-probe:1",
+            "observer",
+            11,
+            13,
+            14,
+            0,
+            0,
+            4,
+            18,
+            16
+          ]
+        ],
+        "totals": {
+          "on-time": 2
+        }
+      },
+      "status": 200
+    },
+    "shared_50_bytes": {
+      "replay": {
+        "deliveries": [
+          [
+            "observer-probe:1",
+            14
+          ],
+          [
+            "bench-probe:1",
+            21
+          ]
+        ],
+        "drops": [],
+        "enqueues": [
+          [
+            "bench-probe:1",
+            "bench",
+            11,
+            "guard",
+            17
+          ],
+          [
+            "observer-probe:1",
+            "observer",
+            11,
+            "eligible",
+            11
+          ]
+        ],
+        "frames": [
+          [
+            "bench-probe:1",
+            "late",
+            21,
+            16,
+            -5
+          ],
+          [
+            "observer-probe:1",
+            "on-time",
+            14,
+            16,
+            2
+          ]
+        ],
+        "sends": [
+          [
+            "observer-probe:1",
+            "observer",
+            11,
+            13,
+            14,
+            0,
+            0,
+            4,
+            18,
+            16
+          ],
+          [
+            "bench-probe:1",
+            "bench",
+            17,
+            21,
+            21,
+            0,
+            1,
+            17,
+            27,
+            26
+          ]
+        ],
+        "totals": {
+          "late": 1,
+          "on-time": 1
+        }
+      },
+      "status": 200
+    }
+  },
+  "E5_byte_sum_versus_time_ceiling": {
+    "bench": {
+      "byte_sum": 100,
+      "byte_sum_fits": true,
+      "guard_bytes": 51,
+      "guard_us": 6,
+      "http_status": 200,
+      "line_time_us": 5,
+      "octets": 49,
+      "rate_mbps": 80,
+      "replay": {
+        "deliveries": [
+          [
+            "probe:1",
+            22
+          ]
+        ],
+        "drops": [],
+        "enqueues": [
+          [
+            "probe:1",
+            "bench",
+            7,
+            "guard",
+            17
+          ]
+        ],
+        "frames": [
+          [
+            "probe:1",
+            "late",
+            22,
+            17,
+            -5
+          ]
+        ],
+        "sends": [
+          [
+            "probe:1",
+            "bench",
+            17,
+            22,
+            22,
+            0,
+            1,
+            17,
+            27,
+            27
+          ]
+        ],
+        "totals": {
+          "late": 1
+        }
+      },
+      "slot_capacity_bytes": 100,
+      "slot_duration_us": 10,
+      "time_sum_fits": false,
+      "time_sum_us": 11
+    },
+    "observer": {
+      "byte_sum": 350,
+      "byte_sum_fits": true,
+      "guard_bytes": 49,
+      "guard_us": 2,
+      "http_status": 200,
+      "line_time_us": 13,
+      "octets": 301,
+      "rate_mbps": 200,
+      "replay": {
+        "deliveries": [
+          [
+            "probe:1",
+            32
+          ]
+        ],
+        "drops": [],
+        "enqueues": [
+          [
+            "probe:1",
+            "observer",
+            4,
+            "guard",
+            18
+          ]
+        ],
+        "frames": [
+          [
+            "probe:1",
+            "late",
+            32,
+            24,
+            -8
+          ]
+        ],
+        "sends": [
+          [
+            "probe:1",
+            "observer",
+            18,
+            31,
+            32,
+            0,
+            1,
+            18,
+            34,
+            34
+          ]
+        ],
+        "totals": {
+          "late": 1
+        }
+      },
+      "slot_capacity_bytes": 350,
+      "slot_duration_us": 14,
+      "time_sum_fits": false,
+      "time_sum_us": 15
+    }
+  },
+  "E6_tail_equality": {
+    "bytes_20": {
+      "replay": {
+        "deliveries": [
+          [
+            "probe:1",
+            15
+          ]
+        ],
+        "drops": [],
+        "enqueues": [
+          [
+            "probe:1",
+            "bench",
+            9,
+            "eligible",
+            9
+          ]
+        ],
+        "frames": [
+          [
+            "probe:1",
+            "on-time",
+            15,
+            15,
+            0
+          ]
+        ],
+        "sends": [
+          [
+            "probe:1",
+            "bench",
+            9,
+            15,
+            15,
+            0,
+            0,
+            7,
+            17,
+            15
+          ]
+        ],
+        "totals": {
+          "on-time": 1
+        }
+      },
+      "status": 200
+    },
+    "bytes_21": {
+      "replay": {
+        "deliveries": [
+          [
+            "probe:1",
+            23
+          ]
+        ],
+        "drops": [],
+        "enqueues": [
+          [
+            "probe:1",
+            "bench",
+            9,
+            "guard",
+            17
+          ]
+        ],
+        "frames": [
+          [
+            "probe:1",
+            "late",
+            23,
+            15,
+            -8
+          ]
+        ],
+        "sends": [
+          [
+            "probe:1",
+            "bench",
+            17,
+            23,
+            23,
+            0,
+            1,
+            17,
+            27,
+            26
+          ]
+        ],
+        "totals": {
+          "late": 1
+        }
+      },
+      "status": 200
+    },
+    "deadline": 15,
+    "guard_20_bytes_us": 2,
+    "guard_21_bytes_us": 3,
+    "line_time_us": 6,
+    "octets": 60,
+    "slot0": {
+      "end": 17,
+      "start": 7
+    }
+  },
+  "E7_reinterpret_legacy": {
+    "compare_changed_frames": 0,
+    "events_identical": false,
+    "frames_identical": true,
+    "legacy_status": 200,
+    "legacy_totals": {
+      "dropped": 3,
+      "late": 2,
+      "on-time": 5,
+      "pending": 1,
+      "pending-expired": 2
+    },
+    "note": "frame-level compare can report zero change while send windows differ; unit migrations must compare gate windows/events, not only slack",
+    "outcome_flip": {
+      "as_two_bytes": {
+        "deliveries": [
+          [
+            "probe:1",
+            16
+          ]
+        ],
+        "drops": [],
+        "enqueues": [
+          [
+            "probe:1",
+            "bench",
+            10,
+            "eligible",
+            10
+          ]
+        ],
+        "frames": [
+          [
+            "probe:1",
+            "on-time",
+            16,
+            17,
+            1
+          ]
+        ],
+        "sends": [
+          [
+            "probe:1",
+            "bench",
+            10,
+            16,
+            16,
+            0,
+            0,
+            7,
+            17,
+            16
+          ]
+        ],
+        "totals": {
+          "on-time": 1
+        }
+      },
+      "deadline": 17,
+      "legacy": {
+        "deliveries": [
+          [
+            "probe:1",
+            23
+          ]
+        ],
+        "drops": [],
+        "enqueues": [
+          [
+            "probe:1",
+            "bench",
+            10,
+            "guard",
+            17
+          ]
+        ],
+        "frames": [
+          [
+            "probe:1",
+            "late",
+            23,
+            17,
+            -6
+          ]
+        ],
+        "sends": [
+          [
+            "probe:1",
+            "bench",
+            17,
+            23,
+            23,
+            0,
+            1,
+            17,
+            27,
+            26
+          ]
+        ],
+        "totals": {
+          "late": 1
+        }
+      },
+      "legacy_guard_us_2_usable": 15,
+      "octets": 60,
+      "slot0": {
+        "end": 17,
+        "start": 7
+      },
+      "two_bytes_at_80_guard_us": 1,
+      "two_bytes_usable": 17
+    },
+    "reinterpreted_status": 200,
+    "reinterpreted_totals": {
+      "dropped": 3,
+      "late": 2,
+      "on-time": 5,
+      "pending": 1,
+      "pending-expired": 2
+    },
+    "result_digest_equal": false
+  },
+  "E8_sealed_evidence": {
+    "archive_status": 200,
+    "artifact_keys": [
+      "checksum",
+      "result",
+      "scenario",
+      "version"
+    ],
+    "artifact_version": "wiretide-replay-1",
+    "checksum": "27e98e38deb5bffa8ea1ed6cf4dacaa1b7c16786d773cde7687b4adb824e93cb",
+    "gate_slot_keys": [
+      "duration",
+      "guard",
+      "open"
+    ],
+    "guard_bytes_field_error": "字段不符（缺少 []，未知 ['guard_bytes']）",
+    "guard_bytes_field_status": 400,
+    "relabelled_v2_error": "此封存件使用了不支持的模型版本",
+    "relabelled_v2_status": 400,
+    "seal_status": 200,
+    "swapped_scenario_error": "封存件结果与重新回放不一致",
+    "swapped_scenario_status": 400,
+    "verify": {
+      "checksum": "27e98e38deb5bffa8ea1ed6cf4dacaa1b7c16786d773cde7687b4adb824e93cb",
+      "totals": {
+        "dropped": 3,
+        "late": 2,
+        "on-time": 5,
+        "pending": 1,
+        "pending-expired": 2
+      },
+      "valid": true
+    },
+    "verify_status": 200
+  },
+  "E9_conversion_exactness": {
+    "below_8_mbps_mismatch_count": 21,
+    "below_8_mbps_mismatches": [
+      {
+        "guard_bytes": 0,
+        "guard_us": 1,
+        "rate_mbps": 1,
+        "recompiled_us": 0
+      },
+      {
+        "guard_bytes": 0,
+        "guard_us": 2,
+        "rate_mbps": 1,
+        "recompiled_us": 0
+      },
+      {
+        "guard_bytes": 0,
+        "guard_us": 3,
+        "rate_mbps": 1,
+        "recompiled_us": 0
+      },
+      {
+        "guard_bytes": 0,
+        "guard_us": 4,
+        "rate_mbps": 1,
+        "recompiled_us": 0
+      },
+      {
+        "guard_bytes": 0,
+        "guard_us": 5,
+        "rate_mbps": 1,
+        "recompiled_us": 0
+      },
+      {
+        "guard_bytes": 0,
+        "guard_us": 1,
+        "rate_mbps": 2,
+        "recompiled_us": 0
+      },
+      {
+        "guard_bytes": 0,
+        "guard_us": 2,
+        "rate_mbps": 2,
+        "recompiled_us": 0
+      },
+      {
+        "guard_bytes": 0,
+        "guard_us": 3,
+        "rate_mbps": 2,
+        "recompiled_us": 0
+      },
+      {
+        "guard_bytes": 1,
+        "guard_us": 5,
+        "rate_mbps": 2,
+        "recompiled_us": 4
+      },
+      {
+        "guard_bytes": 0,
+        "guard_us": 1,
+        "rate_mbps": 3,
+        "recompiled_us": 0
+      },
+      {
+        "guard_bytes": 0,
+        "guard_us": 2,
+        "rate_mbps": 3,
+        "recompiled_us": 0
+      },
+      {
+        "guard_bytes": 1,
+        "guard_us": 4,
+        "rate_mbps": 3,
+        "recompiled_us": 3
+      },
+      {
+        "guard_bytes": 1,
+        "guard_us": 5,
+        "rate_mbps": 3,
+        "recompiled_us": 3
+      },
+      {
+        "guard_bytes": 0,
+        "guard_us": 1,
+        "rate_mbps": 4,
+        "recompiled_us": 0
+      },
+      {
+        "guard_bytes": 1,
+        "guard_us": 3,
+        "rate_mbps": 4,
+        "recompiled_us": 2
+      },
+      {
+        "guard_bytes": 2,
+        "guard_us": 5,
+        "rate_mbps": 4,
+        "recompiled_us": 4
+      },
+      {
+        "guard_bytes": 0,
+        "guard_us": 1,
+        "rate_mbps": 5,
+        "recompiled_us": 0
+      },
+      {
+        "guard_bytes": 1,
+        "guard_us": 3,
+        "rate_mbps": 5,
+        "recompiled_us": 2
+      },
+      {
+        "guard_bytes": 0,
+        "guard_us": 1,
+        "rate_mbps": 6,
+        "recompiled_us": 0
+      },
+      {
+        "guard_bytes": 3,
+        "guard_us": 5,
+        "rate_mbps": 6,
+        "recompiled_us": 4
+      },
+      {
+        "guard_bytes": 0,
+        "guard_us": 1,
+        "rate_mbps": 7,
+        "recompiled_us": 0
+      }
+    ],
+    "exactness_condition": "B=floor(g*R/8) compiles back to g iff R>=8, or g*R mod 8 < R; below 8 Mb/s some guards collapse to zero or the previous microsecond",
+    "live_rates": [
+      {
+        "all_exact": true,
+        "rate_mbps": 80,
+        "rows": [
+          {
+            "exact": true,
+            "guard_bytes": 0,
+            "guard_us": 0,
+            "recompiled_us": 0
+          },
+          {
+            "exact": true,
+            "guard_bytes": 10,
+            "guard_us": 1,
+            "recompiled_us": 1
+          },
+          {
+            "exact": true,
+            "guard_bytes": 20,
+            "guard_us": 2,
+            "recompiled_us": 2
+          },
+          {
+            "exact": true,
+            "guard_bytes": 30,
+            "guard_us": 3,
+            "recompiled_us": 3
+          },
+          {
+            "exact": true,
+            "guard_bytes": 40,
+            "guard_us": 4,
+            "recompiled_us": 4
+          },
+          {
+            "exact": true,
+            "guard_bytes": 50,
+            "guard_us": 5,
+            "recompiled_us": 5
+          },
+          {
+            "exact": true,
+            "guard_bytes": 60,
+            "guard_us": 6,
+            "recompiled_us": 6
+          },
+          {
+            "exact": true,
+            "guard_bytes": 70,
+            "guard_us": 7,
+            "recompiled_us": 7
+          },
+          {
+            "exact": true,
+            "guard_bytes": 80,
+            "guard_us": 8,
+            "recompiled_us": 8
+          },
+          {
+            "exact": true,
+            "guard_bytes": 90,
+            "guard_us": 9,
+            "recompiled_us": 9
+          },
+          {
+            "exact": true,
+            "guard_bytes": 100,
+            "guard_us": 10,
+            "recompiled_us": 10
+          }
+        ]
+      },
+      {
+        "all_exact": true,
+        "rate_mbps": 200,
+        "rows": [
+          {
+            "exact": true,
+            "guard_bytes": 0,
+            "guard_us": 0,
+            "recompiled_us": 0
+          },
+          {
+            "exact": true,
+            "guard_bytes": 25,
+            "guard_us": 1,
+            "recompiled_us": 1
+          },
+          {
+            "exact": true,
+            "guard_bytes": 50,
+            "guard_us": 2,
+            "recompiled_us": 2
+          },
+          {
+            "exact": true,
+            "guard_bytes": 75,
+            "guard_us": 3,
+            "recompiled_us": 3
+          },
+          {
+            "exact": true,
+            "guard_bytes": 100,
+            "guard_us": 4,
+            "recompiled_us": 4
+          },
+          {
+            "exact": true,
+            "guard_bytes": 125,
+            "guard_us": 5,
+            "recompiled_us": 5
+          },
+          {
+            "exact": true,
+            "guard_bytes": 150,
+            "guard_us": 6,
+            "recompiled_us": 6
+          },
+          {
+            "exact": true,
+            "guard_bytes": 175,
+            "guard_us": 7,
+            "recompiled_us": 7
+          },
+          {
+            "exact": true,
+            "guard_bytes": 200,
+            "guard_us": 8,
+            "recompiled_us": 8
+          },
+          {
+            "exact": true,
+            "guard_bytes": 225,
+            "guard_us": 9,
+            "recompiled_us": 9
+          },
+          {
+            "exact": true,
+            "guard_bytes": 250,
+            "guard_us": 10,
+            "recompiled_us": 10
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "claim": "E1: byte round-trip at 80/200 reproduces every frame, event and total",
+      "pass": true
+    },
+    {
+      "claim": "E1: per-port migration recompiles to the legacy microsecond guard exactly",
+      "pass": true
+    },
+    {
+      "claim": "E1b: literal 20/50 byte values are rejected by the v1 strict schema",
+      "pass": true
+    },
+    {
+      "claim": "E1b: literal 10 in a 10 us slot is silently a tenfold guard and strands the frame",
+      "pass": true
+    },
+    {
+      "claim": "E2: microseconds-2 plan and 20 bytes everywhere disagree on the chain (late -2 vs on-time +1)",
+      "pass": true
+    },
+    {
+      "claim": "E2: faithful per-port bytes (20/50) preserves the legacy late -2 conclusion",
+      "pass": true
+    },
+    {
+      "claim": "E2: hop arrival is send end plus propagation (15 + 1 = 16, 17 + 1 = 18)",
+      "pass": true
+    },
+    {
+      "claim": "E3: 50 and 51 bytes straddle a whole microsecond at 200 Mb/s (2 us vs 3 us)",
+      "pass": true
+    },
+    {
+      "claim": "E4: the same 50 bytes is 5 us at 80 Mb/s and 2 us at 200 Mb/s",
+      "pass": true
+    },
+    {
+      "claim": "E4: one shared plan cannot serve both rates (2 us both passes, 50 bytes both fails at 80)",
+      "pass": true
+    },
+    {
+      "claim": "E5: whole bytes can exactly fill a slot while the two integer ceilings overflow it",
+      "pass": true
+    },
+    {
+      "claim": "E6: ending exactly at the guard start is admitted; 21 bytes is deferred",
+      "pass": true
+    },
+    {
+      "claim": "E7: reading a sealed 2 us guard as 2 bytes flips late -6 to on-time +1",
+      "pass": true
+    },
+    {
+      "claim": "E7: the flip leaves frame totals unchanged but changes send windows and the result digest",
+      "pass": true
+    },
+    {
+      "claim": "E7: frame-level compare scores zero change although gate windows changed",
+      "pass": true
+    },
+    {
+      "claim": "E8: v1 sealed bundle verifies, a v2 relabel and a byte-named field are rejected",
+      "pass": true
+    },
+    {
+      "claim": "E8: a self-consistent checksum over a reinterpreted scenario still fails re-execution",
+      "pass": true
+    },
+    {
+      "claim": "E11: the byte domain admits 51 bytes at 200 while the integer compiler defers it",
+      "pass": true
+    },
+    {
+      "claim": "E11: a time-fit can never overflow the byte sum (compiler is only ever conservative)",
+      "pass": true
+    },
+    {
+      "claim": "E13: copying a 20-byte guard to 200 Mb/s shrinks 2 us to 1 us and admits a 325-byte frame",
+      "pass": true
+    },
+    {
+      "claim": "E14: at 100 Mb/s floor gives 12 bytes / 1 us exact, ceil gives 13 bytes / 2 us and flips a deadline",
+      "pass": true
+    },
+    {
+      "claim": "E11/E5: tight byte fill is allowed by exact last-bit time but refused once both terms ceil",
+      "pass": true
+    },
+    {
+      "claim": "E9: microsecond-to-byte conversion is exact at 80 and 200 Mb/s for 0..10 us",
+      "pass": true
+    }
+  ]
+}
