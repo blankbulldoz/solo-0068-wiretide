@@ -36,7 +36,8 @@ def workspace(call):
     markup = call('/', text=True)
     assert '出口门控回放' in markup and '场景输入' in markup
     assert 'renderTimeline' in call('/desk.js', text=True) and '.layout' in call('/desk.css', text=True)
-    assert set(call('/api/samples')) == {'coupled', 'forked', 'boundary'}
+    assert set(call('/api/samples')) == {'coupled', 'forked', 'boundary',
+                                          'credit-coupled', 'credit-monitor', 'credit-beat'}
     call('/api/sample/unknown', expected=404)
 
 
@@ -139,8 +140,102 @@ def verify(call):
     assert '重新回放' in call('/api/verify', artifact, expected=400)['error']
 
 
+def _events(data):
+    return data['events']
+
+
+def _credit_zero(events, at, mode=None):
+    matches = [e for e in events if e['kind'] == 'credit'
+               and e.get('credit_phase') == 'credit-zero' and e['at'] == at
+               and (mode is None or e.get('mode') == mode)]
+    assert len(matches) == 1, f'credit-zero @{at} not unique: {matches}'
+    return matches[0]
+
+
+def _send(events, frame, port=None):
+    matches = [e for e in events if e['kind'] == 'send' and e['frame'] == frame
+               and (port is None or e['port'] == port)]
+    assert len(matches) == 1, f'send {frame}@{port} not unique: {[e["at"] for e in matches]}'
+    return matches[0]
+
+
+def credit(call):
+    # Short beat control: exact in-window zero (A) and post-guard boundary (B).
+    beat = call('/api/replay', sample(call, 'credit-beat'))
+    za = _credit_zero(_events(beat), 100, 'wait')
+    assert (za['credit_before'], za['credit_after'], za['exact']) == (-4, 0, True)
+    sa = _send(_events(beat), 'wait-a:1')
+    assert (sa['at'], sa['end'], sa['window']['slot'], sa['window']['usable_until'],
+            sa['credit_before']) == (100, 108, 0, 110, 0)
+    zb = _credit_zero(_events(beat), 32, 'wait')
+    assert (zb['credit_before'], zb['credit_after'], zb['exact']) == (-4, 0, True)
+    sb = _send(_events(beat), 'wait-b:1')
+    assert (sb['at'], sb['end'], sb['window']['cycle'], sb['window']['slot']) == (48, 56, 1, 0)
+    assert _send(_events(beat), 'hi:1')['at'] == 32
+    assert _send(_events(beat), 'lo:1')['at'] == 40
+    assert any(e['kind'] == 'enqueue' and e['frame'] == 'lo:1' and e['at'] == 32
+               for e in _events(beat))
+
+    # Coupled-derived retest: both placements on the coupled outlet gate.
+    cc = call('/api/replay', sample(call, 'credit-coupled'))
+    events = _events(cc)
+    seed_b = _send(events, 'case-b-seed:1')
+    assert (seed_b['at'], seed_b['end'], seed_b['credit_before'], seed_b['credit_after']) == (664, 672, 0, -48)
+    zb2 = _credit_zero(events, 688, 'wait')
+    assert (zb2['credit_before'], zb2['credit_after'], zb2['exact']) == (-3, 0, True)
+    assert any(e['kind'] == 'credit' and e['credit_phase'] == 'pause-start'
+               and e['at'] == 688 and e['port'] == 'outlet' for e in events)
+    gap7 = _send(events, 'case-b-gap7:1')
+    assert (gap7['at'], gap7['end']) == (689, 697)
+    head_b = _send(events, 'case-b-head:1')
+    assert (head_b['at'], head_b['end'], head_b['window']['slot'],
+            head_b['window']['start'], head_b['window']['usable_until'],
+            head_b['credit_before']) == (700, 708, 1, 700, 712, 0)
+    seed_a = _send(events, 'case-a-seed:1')
+    assert (seed_a['at'], seed_a['end'], seed_a['credit_after']) == (820, 821, -6)
+    za2 = _credit_zero(events, 823, 'wait')
+    assert (za2['credit_before'], za2['credit_after'], za2['exact']) == (-3, 0, True)
+    head_a = _send(events, 'case-a-head:1')
+    assert (head_a['at'], head_a['end'], head_a['window']['slot'],
+            head_a['window']['usable_until'], head_a['credit_before']) == (823, 831, 1, 832, 0)
+    # The original coupled traffic and its drop/head-change evidence survive.
+    assert any(f['id'] == 'telemetry:5' and f['status'] == 'dropped' for f in cc['frames'])
+    assert _send(events, 'telemetry:2', 'outlet')['at'] == 100
+
+    # 1.8 s monitoring replay: idle debt cleared at 1,240,100; the 1,800,000
+    # three-class burst still waits past the guard until 1,802,000.
+    mon_raw = sample(call, 'credit-monitor')
+    mon = call('/api/replay', mon_raw)
+    mevents = _events(mon)
+    zm = _credit_zero(mevents, 1_240_100, 'idle')
+    assert (zm['credit_before'], zm['credit_after'], zm['exact']) == (-1, 0, True)
+    enq_t = next(e for e in mevents if e['kind'] == 'enqueue' and e['frame'] == 'mon-tele:1')
+    assert enq_t['at'] == 1_800_000 and enq_t['credit_at_enqueue'] == 0
+    same_time = [e['frame'] for e in mevents if e['kind'] == 'enqueue' and e['at'] == 1_800_000]
+    assert set(same_time) == {'mon-tele:1', 'mon-urgent:1'}
+    send_t = _send(mevents, 'mon-tele:1')
+    assert (send_t['at'], send_t['end'], send_t['window']['usable_until']) == (1_802_000, 1_802_008, 1_842_000)
+    assert _send(mevents, 'mon-bulk:1')['at'] == 1_820_000
+    assert _send(mevents, 'mon-urgent:1')['at'] == 1_842_000
+    pause_pairs = {(e['at'], e.get('pause_start')) for e in mevents
+                   if e['kind'] == 'credit' and e['credit_phase'] == 'pause-end'}
+    assert (62_000, 42_000) in pause_pairs and (1_162_000, 1_142_000) in pause_pairs
+
+    # Handoff-machine contract: one complete parse+replay+report under 2 s.
+    from wiretide.credit_report import measure_report
+    _, elapsed_ms = measure_report(mon_raw)
+    assert elapsed_ms < 2000, f'monitor report took {elapsed_ms:.0f} ms'
+
+    # Sealed recompute must keep working for a credit-shaped scenario.
+    key = call('/api/seal', mon_raw)['checksum']
+    artifact = call(f'/api/archive/{key}')
+    verified = call('/api/verify', artifact)
+    assert verified['valid'] and verified['checksum'] == key
+    print(f'credit: ok (monitor report {elapsed_ms:.1f} ms, seal {key[:12]})')
+
+
 OPERATIONS = {operation.__name__: operation for operation in
-              (workspace, intake, replay, contention, boundary, gate, trace, occupancy, compare, seal, download, verify)}
+              (workspace, intake, replay, contention, boundary, gate, trace, occupancy, compare, seal, download, verify, credit)}
 
 
 def main():

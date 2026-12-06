@@ -11,7 +11,28 @@ python3 -m compileall -q wiretide
 python3 -m wiretide --port 8768
 ```
 
-浏览器打开 `http://127.0.0.1:8768/`。选择错位门窗、分支合流或周期边界场景，也可导入 `examples/` 中的 JSON。修改输入后点击运行。帧轨迹可以复核每一跳，总览显示当前回放范围内的物理出口占用。编辑文本需要再次运行才会更新这些结果。
+浏览器打开 `http://127.0.0.1:8768/`。选择错位门窗、分支合流、周期边界场景，或导入 `examples/` 中的 JSON；信用整形复测另提供 `credit-coupled`（从 coupled 派生的归零双落点）、`credit-monitor`（1.8 秒静默后三类突发）与 `credit-beat`（短对照逐拍）三个内置样例。修改输入后点击运行。帧轨迹可以复核每一跳，总览显示当前回放范围内的物理出口占用。编辑文本需要再次运行才会更新这些结果。
+
+## 可选信用整形
+
+某个出口的队列可加可选 `credit` 块（不写则与旧模型完全一致）：
+
+```json
+{ "class": 4, "bytes": 250,
+  "credit": { "gain": 3, "debit": 6, "lower": -2000, "upper": 2000 } }
+```
+
+`gain` 为等待且本类门开时的整数累计率（信用单位/µs），`debit` 为发送期间的扣减率，`lower/upper` 为包住零的上下限，初始信用为 0。关门且未在发时冻结并记录停顿起止；空闲队列正信用归零，负债只在开门时向零恢复。队首开传须同时满足信用非负、线空闲、整帧能放进当前门窗（含保护带）。回放结果新增 `kind:"credit"` 事件（归零行保留 t−1/t 两侧数值）与 `credit` 流水；`/api/ports` 与浏览器“占用明细”会显示这些行。
+
+边界复测材料、一键再生脚本与锚点说明见 [`credit-replay/README.md`](credit-replay/README.md)：
+
+```bash
+bash credit-replay/run.sh
+python3 -m wiretide.credit_report examples/credit-monitor.json \
+  --out credit-replay/reports --name credit-monitor --time-limit 2
+```
+
+单次完整回放+报告在普通机器上为毫秒级，2 秒合同由生成器与 `wiretide.inspection credit` 断言。
 
 对照时先完成一次回放并设为基准，再运行修改后的输入。封存当前回放后可下载交接件，使用“核验交接件”上传；文件默认写入 `.wiretide-archive/`，可用 `--archive` 改目录。输入和归档均在本地处理。
 
@@ -42,4 +63,5 @@ curl -sS -H 'Content-Type: application/json' --data-binary @examples/coupled.jso
 ```bash
 python3 -m wiretide.inspection contention
 python3 -m wiretide.inspection verify
+python3 -m wiretide.inspection credit   # 信用双落点/1.8s 监控/逐拍对照 + 2s 时限 + 信用场景封存复算
 ```

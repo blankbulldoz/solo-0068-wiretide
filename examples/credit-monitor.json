@@ -1,0 +1,110 @@
+{
+  "title": "监控回放 · 1.8 秒静默后的三类突发与信用负债",
+  "horizon": 1900000,
+  "ports": [
+    {
+      "id": "mon",
+      "source": "capture",
+      "target": "handoff",
+      "rate_mbps": 100,
+      "propagation": 0,
+      "queues": [
+        {
+          "class": 4,
+          "bytes": 2000,
+          "credit": {
+            "gain": 1,
+            "debit": 10000,
+            "lower": -10000000,
+            "upper": 10000000
+          }
+        },
+        {
+          "class": 7,
+          "bytes": 2000
+        },
+        {
+          "class": 0,
+          "bytes": 2000
+        }
+      ],
+      "gate": {
+        "phase": 42000,
+        "slots": [
+          {
+            "duration": 20000,
+            "open": [
+              7
+            ],
+            "guard": 0
+          },
+          {
+            "duration": 40000,
+            "open": [
+              4
+            ],
+            "guard": 4000
+          },
+          {
+            "duration": 40000,
+            "open": [
+              4,
+              0
+            ],
+            "guard": 0
+          }
+        ]
+      }
+    }
+  ],
+  "streams": [
+    {
+      "id": "mon-seed",
+      "class": 4,
+      "bytes": 1250,
+      "deadline": 500000,
+      "path": [
+        "mon"
+      ],
+      "releases": [
+        0
+      ]
+    },
+    {
+      "id": "mon-tele",
+      "class": 4,
+      "bytes": 100,
+      "deadline": 500000,
+      "path": [
+        "mon"
+      ],
+      "releases": [
+        1800000
+      ]
+    },
+    {
+      "id": "mon-urgent",
+      "class": 7,
+      "bytes": 100,
+      "deadline": 500000,
+      "path": [
+        "mon"
+      ],
+      "releases": [
+        1800000
+      ]
+    },
+    {
+      "id": "mon-bulk",
+      "class": 0,
+      "bytes": 100,
+      "deadline": 500000,
+      "path": [
+        "mon"
+      ],
+      "releases": [
+        1820000
+      ]
+    }
+  ]
+}

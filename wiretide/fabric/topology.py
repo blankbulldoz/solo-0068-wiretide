@@ -1,5 +1,6 @@
 """Build a port directory and expose the scenario's directed topology."""
 from wiretide.contracts import sequence, unique
+from wiretide.fabric.credit import credit_description
 
 from .link import parse_port
 
@@ -12,4 +13,7 @@ def describe_fabric(ports):
     return [{'port': port.id, 'source': port.source, 'target': port.target,
              'cycle': port.table.cycle, 'phase': port.table.phase,
              'rate_mbps': port.rate_mbps, 'propagation': port.propagation,
-             'queue_bytes': port.queue_bytes} for port in sorted(ports.values(), key=lambda item: item.id)]
+             'queue_bytes': port.queue_bytes,
+             'credit': {str(kind): credit_description(config)
+                        for kind, config in sorted(port.credit.items())}}
+            for port in sorted(ports.values(), key=lambda item: item.id)]

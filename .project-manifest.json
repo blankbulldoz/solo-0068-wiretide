@@ -18,6 +18,7 @@
       "responsibility": "出口、线速、链路传播与相邻关系",
       "source_paths": [
         "wiretide/fabric/path.py",
+        "wiretide/fabric/credit.py",
         "wiretide/fabric/link.py",
         "wiretide/fabric/topology.py"
       ]
@@ -46,6 +47,7 @@
       "source_paths": [
         "wiretide/engine/agenda.py",
         "wiretide/engine/backlog.py",
+        "wiretide/engine/credit.py",
         "wiretide/engine/egress.py",
         "wiretide/engine/replay.py",
         "wiretide/engine/journal.py"
@@ -312,6 +314,28 @@
         "analysis"
       ],
       "verification": "python3 -m wiretide.inspection verify"
+    },
+    {
+      "id": "credit",
+      "name": "信用整形边界复测",
+      "entry": "examples/credit-coupled.json、credit-monitor.json、credit-beat.json 与 python3 -m wiretide.credit_report",
+      "steps": [
+        "解析可选 credit 队列块与整数信封",
+        "按门表分段累计/扣减信用并记录边界与停顿",
+        "以信用非负、线空闲、门窗可容纳三条件仲裁",
+        "生成双落点、1.8 秒监控与逐拍对照报告并复算封存"
+      ],
+      "success": "A 落点归零即同窗开传，B 落点归零在保护带后仍等下一门窗，监控负债空闲还清后突发仍在保护带后等待；单次报告 <2s；信用场景封存复算通过",
+      "failure": "信用边界两侧数值缺失、停顿不配对或旧核验回归",
+      "module_ids": [
+        "fabric",
+        "gates",
+        "engine",
+        "analysis",
+        "exchange",
+        "web"
+      ],
+      "verification": "python3 -m wiretide.inspection credit"
     }
   ],
   "complexity": {
@@ -325,7 +349,8 @@
       "期限与观察时限分离",
       "按帧身份对照独立回放",
       "摘要寻址原子发布",
-      "摘要及当前模型复算"
+      "摘要及当前模型复算",
+      "可选整数信用整形（gain/debit/上下限、门控累计与发送扣减）"
     ]
   }
 }

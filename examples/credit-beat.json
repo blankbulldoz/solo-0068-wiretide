@@ -1,0 +1,129 @@
+{
+  "title": "信用边界 · 短对照逐拍",
+  "horizon": 150,
+  "ports": [
+    {
+      "id": "beat",
+      "source": "gen",
+      "target": "probe",
+      "rate_mbps": 100,
+      "propagation": 0,
+      "queues": [
+        {
+          "class": 4,
+          "bytes": 600,
+          "credit": {
+            "gain": 4,
+            "debit": 12,
+            "lower": -300,
+            "upper": 300
+          }
+        },
+        {
+          "class": 7,
+          "bytes": 400
+        },
+        {
+          "class": 0,
+          "bytes": 400
+        }
+      ],
+      "gate": {
+        "phase": 0,
+        "slots": [
+          {
+            "duration": 16,
+            "open": [7, 4],
+            "guard": 2
+          },
+          {
+            "duration": 16,
+            "open": [4],
+            "guard": 4
+          },
+          {
+            "duration": 16,
+            "open": [7, 0],
+            "guard": 0
+          }
+        ]
+      }
+    }
+  ],
+  "streams": [
+    {
+      "id": "seed",
+      "class": 4,
+      "bytes": 100,
+      "deadline": 300,
+      "path": [
+        "beat"
+      ],
+      "releases": [
+        0
+      ]
+    },
+    {
+      "id": "wait-b",
+      "class": 4,
+      "bytes": 100,
+      "deadline": 300,
+      "path": [
+        "beat"
+      ],
+      "releases": [
+        10
+      ]
+    },
+    {
+      "id": "hi",
+      "class": 7,
+      "bytes": 100,
+      "deadline": 300,
+      "path": [
+        "beat"
+      ],
+      "releases": [
+        20,
+        66
+      ]
+    },
+    {
+      "id": "lo",
+      "class": 0,
+      "bytes": 100,
+      "deadline": 300,
+      "path": [
+        "beat"
+      ],
+      "releases": [
+        32,
+        96
+      ]
+    },
+    {
+      "id": "seed-a",
+      "class": 4,
+      "bytes": 1,
+      "deadline": 300,
+      "path": [
+        "beat"
+      ],
+      "releases": [
+        84
+      ]
+    },
+    {
+      "id": "wait-a",
+      "class": 4,
+      "bytes": 100,
+      "deadline": 300,
+      "path": [
+        "beat"
+      ],
+      "releases": [
+        90
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@ const states = new Map([
   ['on-time', '按时'], ['late', '晚到'], ['dropped', '丢弃'],
   ['pending-expired', '未完成 · 已到期限'], ['pending', '未完成 · 尚有余量'],
 ]);
-const eventNames = {enqueue: '入队', send: '发送', drop: '丢弃', delivered: '送达'};
+const eventNames = {enqueue: '入队', send: '发送', drop: '丢弃', delivered: '送达', credit: '信用'};
 const gateNames = {eligible: '当前允许', guard: '余窗不足', closed: '当前关门', 'no-fitting-window': '全周期无可用条目'};
 let baseline;
 let current;
@@ -129,10 +129,45 @@ function output(lines) {
   byId('inspection').replaceChildren(text);
 }
 
+function creditLine(event) {
+  const at = `${event.at} µs  信用  c${event.class}  ${event.credit_phase}`;
+  if (event.credit_phase === 'credit-zero') {
+    return `${at}  边界两侧 t=${event.at - 1} 信用 ${event.credit_before} → t=${event.at} 信用 ${event.credit_after}`
+      + `（${event.exact ? '精确归零' : '越零'}，${event.mode === 'idle' ? '空闲负债恢复' : '等待累计'}，${event.gain}/µs×${event.open_us}µs）`;
+  }
+  if (event.credit_phase === 'pause-start') {
+    return `${at}  停顿开始：本类门关闭，信用冻结于 ${event.credit}，条目 ${event.slot} [${event.window_start},${event.window_end})`;
+  }
+  if (event.credit_phase === 'pause-end') {
+    return `${at}  停顿结束：暂停 ${event.paused_us} µs，恢复时信用 ${event.credit}`;
+  }
+  if (event.credit_phase === 'idle-reset') {
+    return `${at}  空闲队列正信用归零：${event.credit_before} → ${event.credit_after}`;
+  }
+  if (event.credit_phase === 'debit-complete') {
+    return `${at}  发送扣减完成 ${event.frame_id}：${event.credit_before} → ${event.credit_after}`
+      + `（${event.debit_rate}/µs × ${event.duration} µs${event.clamped ? '，触下限' : ''}）`;
+  }
+  return at;
+}
+
 function eventLine(event) {
+  if (event.kind === 'credit') return creditLine(event);
   const label = `${event.at} µs  ${eventNames[event.kind]}  ${event.frame}  ${event.port ?? '末端'}`;
-  if (event.kind === 'send') return `${label}  发至 ${event.end}，下一跳 ${event.arrival}，门表 ${event.window.cycle}/${event.window.slot}`;
-  if (event.kind === 'enqueue') return `${label}  等待 ${event.queued_bytes} B，${gateNames[event.gate_reason]}，最早 ${event.gate_earliest ?? '—'}`;
+  if (event.kind === 'send') {
+    let line = `${label}  发至 ${event.end}，下一跳 ${event.arrival}，门表 ${event.window.cycle}/${event.window.slot}`;
+    if (event.credit_before !== undefined) {
+      line += `，信用 ${event.credit_before}→${event.credit_after}（非负方可开传）`;
+    }
+    return line;
+  }
+  if (event.kind === 'enqueue') {
+    let line = `${label}  等待 ${event.queued_bytes} B，${gateNames[event.gate_reason]}，最早 ${event.gate_earliest ?? '—'}`;
+    if (event.credit_at_enqueue !== undefined) {
+      line += `，入队信用 ${event.credit_at_enqueue}，信用就绪 ${event.credit_ready_at ?? '—'}`;
+    }
+    return line;
+  }
   if (event.kind === 'drop') return `${label}  已等候 ${event.queued_bytes} B，新增 ${event.octets} B，预算 ${event.capacity} B`;
   return label;
 }
