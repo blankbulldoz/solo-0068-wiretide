@@ -1,0 +1,429 @@
+{
+  "changed": 4,
+  "rows": [
+    {
+      "base": {
+        "arrival": null,
+        "class": 0,
+        "deadline": 50,
+        "id": "bulk:1",
+        "path": [
+          "outlet"
+        ],
+        "release": 2,
+        "slack": null,
+        "status": "pending-expired"
+      },
+      "candidate": {
+        "arrival": null,
+        "class": 0,
+        "deadline": 50,
+        "id": "bulk:1",
+        "path": [
+          "outlet"
+        ],
+        "release": 2,
+        "slack": null,
+        "status": "pending-expired"
+      },
+      "changed": false,
+      "frame": "bulk:1",
+      "slack_delta": null
+    },
+    {
+      "base": {
+        "arrival": null,
+        "class": 0,
+        "deadline": 51,
+        "id": "bulk:2",
+        "path": [
+          "outlet"
+        ],
+        "release": 3,
+        "slack": null,
+        "status": "dropped"
+      },
+      "candidate": {
+        "arrival": null,
+        "class": 0,
+        "deadline": 51,
+        "id": "bulk:2",
+        "path": [
+          "outlet"
+        ],
+        "release": 3,
+        "slack": null,
+        "status": "dropped"
+      },
+      "changed": false,
+      "frame": "bulk:2",
+      "slack_delta": null
+    },
+    {
+      "base": {
+        "arrival": null,
+        "class": 0,
+        "deadline": 89,
+        "id": "bulk:3",
+        "path": [
+          "outlet"
+        ],
+        "release": 41,
+        "slack": null,
+        "status": "dropped"
+      },
+      "candidate": {
+        "arrival": null,
+        "class": 0,
+        "deadline": 89,
+        "id": "bulk:3",
+        "path": [
+          "outlet"
+        ],
+        "release": 41,
+        "slack": null,
+        "status": "dropped"
+      },
+      "changed": false,
+      "frame": "bulk:3",
+      "slack_delta": null
+    },
+    {
+      "base": {
+        "arrival": null,
+        "class": 0,
+        "deadline": 129,
+        "id": "bulk:4",
+        "path": [
+          "outlet"
+        ],
+        "release": 81,
+        "slack": null,
+        "status": "dropped"
+      },
+      "candidate": {
+        "arrival": null,
+        "class": 0,
+        "deadline": 129,
+        "id": "bulk:4",
+        "path": [
+          "outlet"
+        ],
+        "release": 81,
+        "slack": null,
+        "status": "dropped"
+      },
+      "changed": false,
+      "frame": "bulk:4",
+      "slack_delta": null
+    },
+    {
+      "base": {
+        "arrival": 22,
+        "class": 7,
+        "deadline": 28,
+        "id": "clock:1",
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "release": 0,
+        "slack": 6,
+        "status": "on-time"
+      },
+      "candidate": {
+        "arrival": 22,
+        "class": 7,
+        "deadline": 28,
+        "id": "clock:1",
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "release": 0,
+        "slack": 6,
+        "status": "on-time"
+      },
+      "changed": false,
+      "frame": "clock:1",
+      "slack_delta": 0
+    },
+    {
+      "base": {
+        "arrival": 62,
+        "class": 7,
+        "deadline": 68,
+        "id": "clock:2",
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "release": 40,
+        "slack": 6,
+        "status": "on-time"
+      },
+      "candidate": {
+        "arrival": 62,
+        "class": 7,
+        "deadline": 68,
+        "id": "clock:2",
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "release": 40,
+        "slack": 6,
+        "status": "on-time"
+      },
+      "changed": false,
+      "frame": "clock:2",
+      "slack_delta": 0
+    },
+    {
+      "base": {
+        "arrival": 102,
+        "class": 7,
+        "deadline": 108,
+        "id": "clock:3",
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "release": 80,
+        "slack": 6,
+        "status": "on-time"
+      },
+      "candidate": {
+        "arrival": 102,
+        "class": 7,
+        "deadline": 108,
+        "id": "clock:3",
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "release": 80,
+        "slack": 6,
+        "status": "on-time"
+      },
+      "changed": false,
+      "frame": "clock:3",
+      "slack_delta": 0
+    },
+    {
+      "base": {
+        "arrival": 142,
+        "class": 7,
+        "deadline": 148,
+        "id": "clock:4",
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "release": 120,
+        "slack": 6,
+        "status": "on-time"
+      },
+      "candidate": {
+        "arrival": 142,
+        "class": 7,
+        "deadline": 148,
+        "id": "clock:4",
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "release": 120,
+        "slack": 6,
+        "status": "on-time"
+      },
+      "changed": false,
+      "frame": "clock:4",
+      "slack_delta": 0
+    },
+    {
+      "base": {
+        "arrival": null,
+        "class": 0,
+        "deadline": 164,
+        "id": "oversize:1",
+        "path": [
+          "outlet"
+        ],
+        "release": 130,
+        "slack": null,
+        "status": "dropped"
+      },
+      "candidate": {
+        "arrival": null,
+        "class": 0,
+        "deadline": 164,
+        "id": "oversize:1",
+        "path": [
+          "outlet"
+        ],
+        "release": 130,
+        "slack": null,
+        "status": "dropped"
+      },
+      "changed": false,
+      "frame": "oversize:1",
+      "slack_delta": null
+    },
+    {
+      "base": {
+        "arrival": 50,
+        "class": 4,
+        "deadline": 39,
+        "id": "telemetry:1",
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "release": 3,
+        "slack": -11,
+        "status": "late"
+      },
+      "candidate": {
+        "arrival": 52,
+        "class": 4,
+        "deadline": 39,
+        "id": "telemetry:1",
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "release": 3,
+        "slack": -13,
+        "status": "late"
+      },
+      "changed": true,
+      "frame": "telemetry:1",
+      "slack_delta": -2
+    },
+    {
+      "base": {
+        "arrival": 90,
+        "class": 4,
+        "deadline": 46,
+        "id": "telemetry:2",
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "release": 10,
+        "slack": -44,
+        "status": "late"
+      },
+      "candidate": {
+        "arrival": 92,
+        "class": 4,
+        "deadline": 46,
+        "id": "telemetry:2",
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "release": 10,
+        "slack": -46,
+        "status": "late"
+      },
+      "changed": true,
+      "frame": "telemetry:2",
+      "slack_delta": -2
+    },
+    {
+      "base": {
+        "arrival": 130,
+        "class": 4,
+        "deadline": 84,
+        "id": "telemetry:3",
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "release": 48,
+        "slack": -46,
+        "status": "late"
+      },
+      "candidate": {
+        "arrival": 132,
+        "class": 4,
+        "deadline": 84,
+        "id": "telemetry:3",
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "release": 48,
+        "slack": -48,
+        "status": "late"
+      },
+      "changed": true,
+      "frame": "telemetry:3",
+      "slack_delta": -2
+    },
+    {
+      "base": {
+        "arrival": 170,
+        "class": 4,
+        "deadline": 122,
+        "id": "telemetry:4",
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "release": 86,
+        "slack": -48,
+        "status": "late"
+      },
+      "candidate": {
+        "arrival": null,
+        "class": 4,
+        "deadline": 122,
+        "id": "telemetry:4",
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "release": 86,
+        "slack": null,
+        "status": "pending-expired"
+      },
+      "changed": true,
+      "frame": "telemetry:4",
+      "slack_delta": null
+    },
+    {
+      "base": {
+        "arrival": null,
+        "class": 4,
+        "deadline": 153,
+        "id": "telemetry:5",
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "release": 117,
+        "slack": null,
+        "status": "pending-expired"
+      },
+      "candidate": {
+        "arrival": null,
+        "class": 4,
+        "deadline": 153,
+        "id": "telemetry:5",
+        "path": [
+          "inlet",
+          "outlet"
+        ],
+        "release": 117,
+        "slack": null,
+        "status": "pending-expired"
+      },
+      "changed": false,
+      "frame": "telemetry:5",
+      "slack_delta": null
+    }
+  ]
+}

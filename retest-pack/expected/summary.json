@@ -1,0 +1,112 @@
+{
+  "v0-baseline": {
+    "run": "r1",
+    "scenario": "v0-baseline",
+    "totals": {
+      "dropped": 4,
+      "late": 4,
+      "on-time": 4,
+      "pending-expired": 2
+    },
+    "clock1": {
+      "release": 0,
+      "deadline": 28,
+      "arrival": 22,
+      "slack": 6,
+      "status": "on-time"
+    },
+    "hops": [
+      {
+        "hop": 1,
+        "port": "inlet",
+        "enqueue": 0,
+        "wait": 0,
+        "start": 0,
+        "end": 8,
+        "next_arrival": 10
+      },
+      {
+        "hop": 2,
+        "port": "outlet",
+        "enqueue": 10,
+        "wait": 0,
+        "start": 10,
+        "end": 18,
+        "next_arrival": 22
+      }
+    ]
+  },
+  "v1-rate-shift": {
+    "run": "r2",
+    "scenario": "v1-rate-shift",
+    "totals": {
+      "late": 6,
+      "on-time": 6,
+      "pending-expired": 2
+    },
+    "clock1": {
+      "release": 0,
+      "deadline": 28,
+      "arrival": 22,
+      "slack": 6,
+      "status": "on-time"
+    },
+    "hops": [
+      {
+        "hop": 1,
+        "port": "inlet",
+        "enqueue": 0,
+        "wait": 0,
+        "start": 0,
+        "end": 8,
+        "next_arrival": 10
+      },
+      {
+        "hop": 2,
+        "port": "outlet",
+        "enqueue": 10,
+        "wait": 4,
+        "start": 14,
+        "end": 18,
+        "next_arrival": 22
+      }
+    ]
+  },
+  "v2-prop-shift": {
+    "run": "r3",
+    "scenario": "v2-prop-shift",
+    "totals": {
+      "dropped": 4,
+      "late": 3,
+      "on-time": 4,
+      "pending-expired": 3
+    },
+    "clock1": {
+      "release": 0,
+      "deadline": 28,
+      "arrival": 22,
+      "slack": 6,
+      "status": "on-time"
+    },
+    "hops": [
+      {
+        "hop": 1,
+        "port": "inlet",
+        "enqueue": 0,
+        "wait": 0,
+        "start": 0,
+        "end": 8,
+        "next_arrival": 8
+      },
+      {
+        "hop": 2,
+        "port": "outlet",
+        "enqueue": 8,
+        "wait": 2,
+        "start": 10,
+        "end": 18,
+        "next_arrival": 22
+      }
+    ]
+  }
+}

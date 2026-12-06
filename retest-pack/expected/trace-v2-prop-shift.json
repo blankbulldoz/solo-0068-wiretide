@@ -1,0 +1,116 @@
+{
+  "events": [
+    {
+      "at": 0,
+      "class": 7,
+      "frame": "clock:1",
+      "gate_earliest": 0,
+      "gate_reason": "eligible",
+      "hop": 1,
+      "kind": "enqueue",
+      "line_free_at": 0,
+      "port": "inlet",
+      "prior_bytes": 0,
+      "queued_bytes": 100
+    },
+    {
+      "arrival": 8,
+      "at": 0,
+      "class": 7,
+      "end": 8,
+      "frame": "clock:1",
+      "hop": 1,
+      "kind": "send",
+      "port": "inlet",
+      "queued_bytes": 0,
+      "window": {
+        "cycle": 0,
+        "end": 18,
+        "open": [
+          4,
+          7
+        ],
+        "slot": 0,
+        "start": 0,
+        "usable_until": 16
+      }
+    },
+    {
+      "at": 8,
+      "class": 7,
+      "frame": "clock:1",
+      "gate_earliest": 10,
+      "gate_reason": "closed",
+      "hop": 2,
+      "kind": "enqueue",
+      "line_free_at": 8,
+      "port": "outlet",
+      "prior_bytes": 0,
+      "queued_bytes": 100
+    },
+    {
+      "arrival": 22,
+      "at": 10,
+      "class": 7,
+      "end": 18,
+      "frame": "clock:1",
+      "hop": 2,
+      "kind": "send",
+      "port": "outlet",
+      "queued_bytes": 0,
+      "window": {
+        "cycle": 0,
+        "end": 22,
+        "open": [
+          7
+        ],
+        "slot": 0,
+        "start": 10,
+        "usable_until": 21
+      }
+    },
+    {
+      "at": 22,
+      "class": 7,
+      "frame": "clock:1",
+      "hop": null,
+      "kind": "delivered",
+      "port": null
+    }
+  ],
+  "frame": {
+    "arrival": 22,
+    "class": 7,
+    "deadline": 28,
+    "id": "clock:1",
+    "path": [
+      "inlet",
+      "outlet"
+    ],
+    "release": 0,
+    "slack": 6,
+    "status": "on-time"
+  },
+  "hops": [
+    {
+      "end": 8,
+      "enqueue": 0,
+      "hop": 1,
+      "next_arrival": 8,
+      "port": "inlet",
+      "start": 0,
+      "state": "sent",
+      "wait": 0
+    },
+    {
+      "end": 18,
+      "enqueue": 8,
+      "hop": 2,
+      "next_arrival": 22,
+      "port": "outlet",
+      "start": 10,
+      "state": "sent",
+      "wait": 2
+    }
+  ]
+}
