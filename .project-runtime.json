@@ -38,6 +38,14 @@
       "command": "python3 -m wiretide.inspection boundary"
     },
     {
+      "workflow_id": "protection",
+      "command": "python3 -m wiretide.inspection protection"
+    },
+    {
+      "workflow_id": "ambiguity",
+      "command": "python3 -m wiretide.inspection ambiguity"
+    },
+    {
       "workflow_id": "gate",
       "command": "python3 -m wiretide.inspection gate"
     },

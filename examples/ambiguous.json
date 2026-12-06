@@ -1,0 +1,138 @@
+{
+  "title": "双发保护 · 序号复用歧义",
+  "horizon": 320,
+  "ports": [
+    {
+      "id": "east",
+      "source": "cell",
+      "target": "join",
+      "rate_mbps": 100,
+      "propagation": 2,
+      "queues": [
+        {
+          "class": 7,
+          "bytes": 800
+        },
+        {
+          "class": 4,
+          "bytes": 800
+        }
+      ],
+      "gate": {
+        "phase": 0,
+        "slots": [
+          {
+            "duration": 80,
+            "open": [
+              7,
+              4
+            ],
+            "guard": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "west",
+      "source": "cell",
+      "target": "join",
+      "rate_mbps": 100,
+      "propagation": 2,
+      "queues": [
+        {
+          "class": 7,
+          "bytes": 800
+        },
+        {
+          "class": 4,
+          "bytes": 800
+        }
+      ],
+      "gate": {
+        "phase": 0,
+        "slots": [
+          {
+            "duration": 80,
+            "open": [
+              7,
+              4
+            ],
+            "guard": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "trunk",
+      "source": "join",
+      "target": "panel",
+      "rate_mbps": 100,
+      "propagation": 1,
+      "queues": [
+        {
+          "class": 7,
+          "bytes": 800
+        },
+        {
+          "class": 4,
+          "bytes": 800
+        }
+      ],
+      "gate": {
+        "phase": 0,
+        "slots": [
+          {
+            "duration": 80,
+            "open": [
+              7,
+              4
+            ],
+            "guard": 0
+          }
+        ]
+      }
+    }
+  ],
+  "streams": [
+    {
+      "id": "twin",
+      "class": 4,
+      "bytes": 100,
+      "deadline": 300,
+      "path": [
+        "east",
+        "trunk"
+      ],
+      "protection": {
+        "redundant_path": [
+          "west",
+          "trunk"
+        ],
+        "sequence_modulus": 4,
+        "receive_window": 4
+      },
+      "releases": [
+        0,
+        20,
+        40,
+        60,
+        80
+      ]
+    },
+    {
+      "id": "jammer",
+      "class": 7,
+      "bytes": 400,
+      "deadline": 320,
+      "path": [
+        "west",
+        "trunk"
+      ],
+      "releases": {
+        "first": 1,
+        "period": 33,
+        "count": 6
+      }
+    }
+  ]
+}

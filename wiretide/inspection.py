@@ -36,7 +36,7 @@ def workspace(call):
     markup = call('/', text=True)
     assert '出口门控回放' in markup and '场景输入' in markup
     assert 'renderTimeline' in call('/desk.js', text=True) and '.layout' in call('/desk.css', text=True)
-    assert set(call('/api/samples')) == {'coupled', 'forked', 'boundary'}
+    assert set(call('/api/samples')) == {'coupled', 'forked', 'boundary', 'protected', 'ambiguous'}
     call('/api/sample/unknown', expected=404)
 
 
@@ -71,6 +71,50 @@ def boundary(call):
     assert send['end'] == send['window']['usable_until'] == 15
     assert any(e['gate_reason'] == 'no-fitting-window' for e in data['events'] if e['kind'] == 'enqueue')
     assert data['totals'].get('pending') == 1 and data['totals'].get('pending-expired') == 2
+
+
+def protection(call):
+    data = call('/api/replay', sample(call, 'protected'))
+    twin = [row for row in data['frames'] if row['id'].startswith('twin:')]
+    assert all(row['protected'] and set(row['copies']) == {'a', 'b'} for row in twin)
+    # Physical drops happen on the redundant west branch while primary copies survive.
+    drops = [e for e in data['events'] if e['kind'] == 'drop' and e['frame'].startswith('twin:')]
+    assert drops and all(e['port'] == 'west' and e['copy'] == 'b' for e in drops)
+    # Modular sequence numbers wrap from 7 back to 0 and 1 inside one stream.
+    delivered = [e for e in data['events']
+                 if e['kind'] == 'delivered' and e['frame'].startswith('twin:')]
+    sequences = [e['sequence'] for e in delivered]
+    assert sequences[:8] == [0, 1, 2, 3, 4, 5, 6, 7] and sequences[8:10] == [0, 1]
+    # A guard-gap window rejects late copies as duplicate-or-late without warnings.
+    assert any(e['kind'] == 'rejected' and e['reason'] == 'duplicate-or-late'
+               and e['copy'] == 'b' for e in data['events'])
+    assert all(receiver['reuse_safe'] for receiver in data['receivers'])
+    assert data['warnings'] == []
+    trace = call('/api/trace', {'scenario': sample(call, 'protected'), 'frame': 'twin:3'})
+    assert trace['protected'] and [c['label'] for c in trace['copies']] == ['a', 'b']
+    assert [hop['port'] for hop in trace['copies'][0]['hops']] == ['east', 'trunk']
+    assert [hop['port'] for hop in trace['copies'][1]['hops']] == ['west', 'trunk']
+
+
+def ambiguity(call):
+    data = call('/api/replay', sample(call, 'ambiguous'))
+    receiver = next(row for row in data['receivers'] if row['stream'] == 'twin')
+    assert receiver['reuse_safe'] is False
+    # A full-modulus window always carries a static configuration warning.
+    assert any(w['code'] == 'window-spans-full-modulus' for w in data['warnings'])
+    # Physical contention produces observable reuse collisions at the sink.
+    collisions = [e for e in data['events']
+                  if e['kind'] == 'delivered' and e.get('ambiguous')]
+    assert collisions and all(e['copy'] in ('a', 'b') for e in collisions)
+    assert any(w['code'] == 'sequence-reuse-ambiguity' for w in data['warnings'])
+    # Two copies arriving together still pick the primary copy deterministically.
+    first = next(e for e in data['events'] if e['frame'] == 'twin:1'
+                 and e['kind'] in ('delivered', 'rejected'))
+    paired = [e for e in data['events'] if e['frame'] == 'twin:1'
+              and e['kind'] in ('delivered', 'rejected')]
+    assert [e['copy'] for e in paired] == ['a', 'b']
+    assert paired[0]['accepted'] is True and paired[1]['accepted'] is False
+    assert first['sequence'] == 0 and first['modulus'] == 4
 
 
 def gate(call):
@@ -140,7 +184,8 @@ def verify(call):
 
 
 OPERATIONS = {operation.__name__: operation for operation in
-              (workspace, intake, replay, contention, boundary, gate, trace, occupancy, compare, seal, download, verify)}
+              (workspace, intake, replay, contention, boundary, protection, ambiguity,
+               gate, trace, occupancy, compare, seal, download, verify)}
 
 
 def main():

@@ -1,12 +1,10 @@
 """A released frame's identity and absolute deadline survive every hop."""
 from dataclasses import dataclass
 
-from .stream import Stream
-
 
 @dataclass(frozen=True)
 class Frame:
-    stream: Stream
+    stream: 'Stream'
     number: int
     release: int
 
@@ -21,6 +19,10 @@ class Frame:
     @property
     def ordering(self):
         return self.stream.id, self.number
+
+    @property
+    def path(self):
+        return self.stream.path
 
 
 def expand_frames(streams):

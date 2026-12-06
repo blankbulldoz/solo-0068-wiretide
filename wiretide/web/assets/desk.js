@@ -3,7 +3,11 @@ const states = new Map([
   ['on-time', '按时'], ['late', '晚到'], ['dropped', '丢弃'],
   ['pending-expired', '未完成 · 已到期限'], ['pending', '未完成 · 尚有余量'],
 ]);
-const eventNames = {enqueue: '入队', send: '发送', drop: '丢弃', delivered: '送达'};
+const eventNames = {enqueue: '入队', send: '发送', drop: '丢弃', delivered: '送达', rejected: '拒收'};
+const reasonNames = {
+  accepted: '窗内接受', duplicate: '重复副本',
+  'duplicate-or-late': '重复或已滑出窗口', 'ahead-of-window': '超出接收窗前缘',
+};
 const gateNames = {eligible: '当前允许', guard: '余窗不足', closed: '当前关门', 'no-fitting-window': '全周期无可用条目'};
 let baseline;
 let current;
@@ -56,6 +60,7 @@ function rowCells(row, values) {
 function paint(data) {
   byId('scene-title').textContent = data.title;
   byId('scene-detail').textContent = `${data.ports.length} 个出口 · ${data.frames.length} 帧 · 0–${data.horizon} µs`;
+  renderWarnings(data);
   byId('totals').replaceChildren(...Array.from(states, ([code, label]) => {
     const metric = document.createElement('div');
     metric.className = 'metric';
@@ -129,11 +134,30 @@ function output(lines) {
   byId('inspection').replaceChildren(text);
 }
 
+function renderWarnings(data) {
+  const box = byId('warnings');
+  box.replaceChildren();
+  if (!data.warnings || data.warnings.length === 0) {
+    box.hidden = true;
+    return;
+  }
+  box.hidden = false;
+  for (const warning of data.warnings) {
+    const line = document.createElement('p');
+    line.className = `warning-line warning-${warning.code === 'window-spans-full-modulus' ? 'config' : 'reuse'}`;
+    line.textContent = warning.message;
+    box.append(line);
+  }
+}
+
 function eventLine(event) {
-  const label = `${event.at} µs  ${eventNames[event.kind]}  ${event.frame}  ${event.port ?? '末端'}`;
+  const copy = event.copy ? ` 副本 ${event.copy.toUpperCase()}` : '';
+  const label = `${event.at} µs  ${eventNames[event.kind]}  ${event.frame}${copy}  ${event.port ?? '末端'}`;
   if (event.kind === 'send') return `${label}  发至 ${event.end}，下一跳 ${event.arrival}，门表 ${event.window.cycle}/${event.window.slot}`;
   if (event.kind === 'enqueue') return `${label}  等待 ${event.queued_bytes} B，${gateNames[event.gate_reason]}，最早 ${event.gate_earliest ?? '—'}`;
   if (event.kind === 'drop') return `${label}  已等候 ${event.queued_bytes} B，新增 ${event.octets} B，预算 ${event.capacity} B`;
+  if (event.kind === 'rejected') return `${label}  序号 ${event.sequence}（模 ${event.modulus}），${reasonNames[event.reason] ?? event.reason}${event.ambiguous ? '，序号复用存在歧义' : ''}`;
+  if (event.kind === 'delivered' && event.sequence !== undefined) return `${label}  序号 ${event.sequence}（模 ${event.modulus}），窗基 ${event.window_base}，${reasonNames[event.reason] ?? event.reason}${event.ambiguous ? '，序号复用存在歧义' : ''}`;
   return label;
 }
 
@@ -203,8 +227,17 @@ byId('seal').addEventListener('click', () => action(async () => {
 }));
 byId('trace').addEventListener('click', () => action(async () => {
   const data = await request('trace', {scenario: runningScenario(), frame: byId('frame').value});
-  output([`${data.frame.id}  ${states.get(data.frame.status)}  路径 ${data.frame.path.join(' → ')}`,
-    ...data.hops.map((hop) => `${hop.port}  排队 ${hop.wait ?? '—'} µs`), ...data.events.map(eventLine)]);
+  const lines = [`${data.frame.id}  ${states.get(data.frame.status)}  路径 ${data.frame.path.join(' → ')}`];
+  if (data.protected) {
+    for (const copy of data.copies) {
+      lines.push(`副本 ${copy.label?.toUpperCase() ?? 'A'}：${copy.hops.map((hop) => `${hop.port}(${hop.state})`).join(' → ') || '未上链路'}`);
+      if (copy.sink) lines.push(`  末端 ${eventNames[copy.sink.kind]} @ ${copy.sink.at} µs，序号 ${copy.sink.sequence}，${reasonNames[copy.sink.reason] ?? copy.sink.reason}${copy.sink.ambiguous ? '（歧义）' : ''}`);
+      lines.push(...copy.events.map(eventLine));
+    }
+  } else {
+    lines.push(...data.hops.map((hop) => `${hop.port}  排队 ${hop.wait ?? '—'} µs`), ...data.events.map(eventLine));
+  }
+  output(lines);
   status('帧轨迹已展开。');
 }));
 byId('ports').addEventListener('click', () => action(async () => {
